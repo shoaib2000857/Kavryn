@@ -1,6 +1,6 @@
 # Experiments
 
-Do checked, undoable actions reduce false reports of success from coding agents? The design is in [`paper/main.tex`](../paper/main.tex). Only one small pilot has been run, on an earlier set of tasks. See [Pilot 1](PILOT-1.md).
+Do checked, undoable actions reduce false reports of success from coding agents? The design is in [`paper/main.tex`](../paper/main.tex). Two small pilots have been run: [Pilot 1](PILOT-1.md), on an earlier set of tasks, and [Pilot 2](PILOT-2.md). **Neither shows that Kavryn improves results.**
 
 ## Test the pipeline for free
 
@@ -33,7 +33,7 @@ uv run python -m experiments.run --harness claude-code --model MODEL \
     --max-runs 72 --max-usd-per-run 0.50 --spend --out results/pilot
 ```
 
-One trial of everything is 72 runs, so the limits above cap Claude Code at $36. Pilot 1 cost about $0.07 a run with Claude Sonnet 5.6, but these tasks are harder. **Codex has no limit in money**: `--max-runs` and `--timeout` are its only caps. Its sandbox blocks the network, so `deploy` and `refund` are skipped there.
+One trial of everything is 72 runs, so the limits above cap Claude Code at $36, at API prices. Pilot 2 came to $5.68 with Claude Sonnet 5.6. On a Claude subscription, runs use your plan's limits instead. **Codex has no limit in money**: `--max-runs` and `--timeout` are its only caps. Its sandbox blocks the network, so `deploy` and `refund` are skipped there.
 
 Runs use temporary folders and your own account. They are not sandboxed from your computer, beyond what each harness does itself. Your personal harness settings can affect the results, so use a clean account or machine for the main runs.
 

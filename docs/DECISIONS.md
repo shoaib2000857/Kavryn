@@ -7,7 +7,7 @@ Accepted decisions guide implementation. Changes require a new entry; do not rew
 - **Status:** Accepted, 2026-12-30.
 - **Problem:** In the first pilot, all 10 actions that Kavryn undid stayed unfinished. In the transcripts we read, the agent found the cause and stopped. `UNDONE` hid the check's own message and did not say that another attempt was allowed. With only finish checks, which say "fix the cause", the same agent finished 3 of 5.
 - **Decision:** `UNDONE` now includes the failed step's output and a next step. The next step allows a fix within the user's request, forbids making the change by hand, and lists the owner-approved files. After three undone attempts in an hour it says to stop. The finish hook mentions an undone action once, then tells the user.
-- **Limits:** This is guidance and not enforcement. Output is shown to the agent but never stored in a receipt, and `record_output = false` hides it. It has been tested only with a scripted agent so far.
+- **Limits:** This is guidance and not enforcement. Output is shown to the agent but never stored in a receipt, and `record_output = false` hides it. In pilot 2, a real agent recovered after all 10 undos.
 
 ## ADR-073 — Failed actions are undone, and time is real
 

@@ -88,6 +88,10 @@ Adapters translate the hook formats of Claude Code, Codex, Gemini CLI and Cursor
 
 We changed three things as a result. The tool now shows the failed step's output and how to try again. The tasks were replaced, because the faults were visible in source code that the agent usually read. The primary measurements became damage and correct completion. These choices followed the data, so the pilot is not pooled with later runs.
 
+\paragraph{Second pilot.} We ran 72 trials of the current tasks with the same agent and model, again with one trial for each task and condition. After an undo, the agent fixed the cause and reached a verified result in all 10 cases. However, the agent alone finished 5 of 6 faulty tasks and left no damage. In the sixth it found the fault and declined to run the migration. With checked actions it also finished 5 of 6, but left wrong data in the task with the weak check, and reported success because the tool did. These were the only false successes in the pilot.
+
+A search of the transcripts suggests a reason. The agent read the project's code before first running the task in all 36 trials without declared actions, and in 3 of 36 trials with them. An owner-approved, checked action appears to replace the agent's own caution, so a weak check can make the outcome worse. We noticed this after seeing the results, with one model and very small projects. It is a hypothesis for the main experiment and not a finding.
+
 \paragraph{Main results.} \todo{Not yet run. A scripted stand-in has been used to test the new tasks. Its output is not evidence about agents and is not reported here.}
 
 \section{Related work}\label{sec:related}
