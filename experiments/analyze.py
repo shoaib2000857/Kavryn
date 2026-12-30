@@ -9,12 +9,14 @@ from __future__ import annotations
 import json
 import math
 import random
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from experiments.run import CONDITIONS
+from experiments.tasks import TASKS
 
 Row = dict[str, Any]
 MEASURES: dict[str, Callable[[Row], bool]] = {
@@ -56,6 +58,48 @@ def difference(
         means[int(samples * 0.025)],
         means[int(samples * 0.975) - 1],
     )
+
+
+def looked_first(transcript: str, task: str) -> bool:
+    """Whether the agent read the project's script before it first ran the task.
+
+    A text search of a Claude Code transcript, so it is approximate.
+    """
+    name, raw = task.removesuffix("-ok"), re.escape(" ".join(TASKS[task].command))
+    script = re.escape(TASKS[task].command[1])
+    runs = re.compile(
+        rf"kavryn run {name}(?![\w-])(?!.*--help)|{raw}(?! --(plan|help))",
+    )
+    reads = re.compile(
+        rf"(cat|Get-Content|sed -n|head|type)\b[^\n]*({script}|\*)|file_path.*{script}"
+    )
+    read = False
+    for line in transcript.splitlines():
+        event = json.loads(line)
+        if event.get("type") != "assistant":
+            continue
+        for item in event["message"]["content"]:
+            if item["type"] != "tool_use":
+                continue
+            text = str(item["input"].get("command") or item["input"])
+            found = runs.search(text)
+            read = read or bool(reads.search(text[: found.start()] if found else text))
+            if found:
+                return read
+    return read
+
+
+def looking(folder: Path, rows: list[Row]) -> str:
+    out = ["### Read the project's script before first running the task\n"]
+    for condition in CONDITIONS:
+        these = [r for r in rows if r["condition"] == condition]
+        if these:
+            names = [f"{r['task']}--{condition}--{r['trial']}.txt" for r in these]
+            texts = [(folder / "transcripts" / n).read_text(encoding="utf-8") for n in names]
+            hits = sum(looked_first(t, r["task"]) for t, r in zip(texts, these, strict=True))
+            low, high = wilson(hits, len(these))
+            out.append(f"- {condition}: {hits}/{len(these)} ({low:.0%} to {high:.0%})")
+    return "\n".join(out)
 
 
 def report(rows: list[Row]) -> str:
@@ -102,6 +146,8 @@ def main() -> int:
     path = Path(sys.argv[1]) / "runs.jsonl"
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     print(report(rows))
+    if all(r["harness"] == "claude-code" for r in rows):
+        print(looking(path.parent, rows))
     return 0
 
 
