@@ -31,14 +31,14 @@ For the latest runnable local-model work and measured comparisons, see
 13. [Research agenda](RESEARCH_AGENDA.md)
 14. [MVP and roadmap](MVP_AND_ROADMAP.md)
 15. [Implementation handoff](IMPLEMENTATION_HANDOFF.md)
-16. [Decision log](DECISIONS.md)
+16. [Decision log](../../../docs/DECISIONS.md)
 17. [Open questions](OPEN_QUESTIONS.md)
 18. [Worklog](WORKLOG.md)
 19. [Source registry](SOURCES.md)
 20. [Progress report](PROGRESS_REPORT.md)
 21. [Active tasks](ACTIVE_TASKS.md) — current implementation queue, completed work, and next milestones.
 
-CI is defined in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It does not
+CI is defined in [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml). It does not
 receive model credentials; CI results do not substitute for external benchmark runs.
 
 ## Status vocabulary

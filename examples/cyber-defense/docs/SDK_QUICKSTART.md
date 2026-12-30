@@ -1,5 +1,7 @@
 # Kavryn SDK: install, run, and integrate
 
+> **Historical.** This describes version 0.1. The current guide is [docs/SDK.md](../../../docs/SDK.md).
+
 Kavryn is an **experimental** transactional execution toolkit for AI agents.
 Created and maintained by **Shoaib Sadiq Salehmohamed**. Cyber defense is its
 reference application. It is not a production security boundary or an agent loop.
@@ -133,5 +135,5 @@ research citation is in CITATION.cff and the README; it is encouraged, not an
 extra legal restriction or a guaranteed portfolio link. Third-party tools and
 benchmark data keep their own terms and are not relicensed by Kavryn.
 
-See [Contributing](../CONTRIBUTING.md), [Security](../SECURITY.md), and current
+See [Contributing](../../../CONTRIBUTING.md), [Security](../../../SECURITY.md), and current
 [tasks](ACTIVE_TASKS.md) before extending authorization or worker behavior.

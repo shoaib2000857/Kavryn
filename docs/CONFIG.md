@@ -10,6 +10,11 @@ version = 1
 [actions.deploy]
 target = "service:staging"
 run    = ["./deploy.sh", "{version}"]
+params.version = { pattern = "v[0-9.]+" }
+
+[[actions.deploy.check]]
+name = "the new version answers"
+http = "http://localhost:8000/version"
 ```
 
 | Setting | Meaning |
@@ -73,6 +78,10 @@ The agent passes `--revision ab12`. The whole value must match `pattern`. A `{re
 target  = "files:uploads"
 capture = { files = ["uploads/**"] }
 run     = ["python", "scripts/clean_uploads.py"]
+
+[[actions.clean-uploads.check]]
+name    = "every referenced upload exists"
+command = ["python", "scripts/check_uploads.py"]
 ```
 
 Kavryn copies the matching files before the run. If a check fails, it restores edited and deleted files, removes added ones, and compares hashes. Replaced files are kept in `.kavryn/runs/<id>/replaced`. If something else changed those files after the action finished, Kavryn stops and reports `NEEDS ATTENTION` rather than overwrite that work.

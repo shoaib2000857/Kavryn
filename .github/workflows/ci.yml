@@ -114,6 +114,7 @@ jobs:
     timeout-minutes: 30
     env:
       UV_PYTHON: "3.12"
+      PYTHONPATH: src
     defaults:
       run:
         working-directory: examples/cyber-defense

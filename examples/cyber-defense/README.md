@@ -2,7 +2,7 @@
 
 > **This is an example, not the Kavryn package.** It is the original cyber-defense application, kept as a demanding test of Kavryn's engine. It is tested in CI and never published. The text and the documents in `docs/` below were written before the 0.2 redesign, so some paths and commands are historical: `aegis.core`, `aegis.broker`, `aegis.policy`, `aegis.domain`, `aegis.evidence` and `aegis.monitoring` are now under `kavryn.engine`, and architecture decisions are in [`docs/DECISIONS.md`](../../docs/DECISIONS.md) at the repository root.
 >
-> From the repository root: `uv sync --extra dev`, then in this folder run `../../.venv/bin/python -m pytest` (add `tests/integration -m integration` with Docker running).
+> From the repository root: `uv sync --extra dev`, then in this folder run `../../.venv/bin/python -m pytest` (add `tests/integration -m integration` with Docker running). Set `PYTHONPATH=src` to run the scripts.
 
 
 **Transactional execution for AI agents, demonstrated through cyber defense.**
@@ -111,7 +111,7 @@ Start with the [documentation index](docs/README.md). The core documents are:
 - [Research agenda](docs/RESEARCH_AGENDA.md) — hypotheses, experiments, and paper contributions.
 - [MVP and roadmap](docs/MVP_AND_ROADMAP.md) — the staged vertical-slice plan.
 - [Implementation handoff](docs/IMPLEMENTATION_HANDOFF.md) — instructions for the future coding phase.
-- [Decision log](docs/DECISIONS.md) and [open questions](docs/OPEN_QUESTIONS.md).
+- [Decision log](../../docs/DECISIONS.md) and [open questions](docs/OPEN_QUESTIONS.md).
 - [Worklog](docs/WORKLOG.md) — dated record of research, design changes, and implementation status.
 - [Progress report](docs/PROGRESS_REPORT.md) — a snapshot summary of what has been implemented, tested, and verified so far.
 - [Source registry](docs/SOURCES.md) — primary sources and freshness notes.
@@ -227,18 +227,18 @@ The A100 llama.cpp-compatible API is configured locally with alias `qwen38`; the
 
 ## Authorized defensive use only
 
-Aegis is intended for owned or explicitly authorized repositories, isolated cyber ranges, synthetic incidents, and intentionally vulnerable applications. It must not scan, exploit, disrupt, or alter arbitrary public systems. See [SECURITY.md](SECURITY.md).
+Aegis is intended for owned or explicitly authorized repositories, isolated cyber ranges, synthetic incidents, and intentionally vulnerable applications. It must not scan, exploit, disrupt, or alter arbitrary public systems. See [SECURITY.md](../../SECURITY.md).
 
 ## License
 
-Licensed under [Apache-2.0](LICENSE), with attribution in [NOTICE](NOTICE).
+Licensed under [Apache-2.0](../../LICENSE), with attribution in [NOTICE](../../NOTICE).
 Original project copyright: Shoaib Sadiq Salehmohamed and contributors.
 Third-party dependencies and benchmark data retain their own terms.
 
 ## Credit and citation
 
 If you use Kavryn in research or a public demonstration, please cite
-[CITATION.cff](CITATION.cff) or credit **Shoaib Sadiq Salehmohamed — Kavryn** with
+[CITATION.cff](../../CITATION.cff) or credit **Shoaib Sadiq Salehmohamed — Kavryn** with
 a link to this repository. Citation is encouraged, not an extra license
 restriction. Apache's applicable notice requirements remain in force; it does
 not require every downstream product to display a portfolio link or imply

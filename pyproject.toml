@@ -50,7 +50,7 @@ include = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit", "tests/product"]
+testpaths = ["tests/unit", "tests/product", "tests/experiments"]
 addopts = "-ra"
 pythonpath = ["."]
 
@@ -68,7 +68,7 @@ known-first-party = ["aegis", "kavryn"]
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
-files = ["src", "tests", "scripts"]
+files = ["src", "tests", "scripts", "experiments"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 strict = true

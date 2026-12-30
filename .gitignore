@@ -17,3 +17,4 @@ build/
 .bench/
 .kavryn/
 node_modules/
+results/
