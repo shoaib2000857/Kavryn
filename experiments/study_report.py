@@ -32,20 +32,26 @@ class Contrast:
 
 
 MAIN = (
-    Contrast("Do the promises make the agent look less?", "looked", "all", "plain", lambda r: True),
     Contrast(
-        "Does asking it to look first undo that?", "looked", "all-look", "all", lambda r: True
+        "Do the promises change whether the agent looks first?",
+        "looked",
+        "all",
+        "plain",
+        lambda r: True,
     ),
     Contrast(
-        "With a weak check, do the promises lead to worse results?",
-        "correct",
+        "Does asking it to look first change that?", "looked", "all-look", "all", lambda r: True
+    ),
+    Contrast(
+        "With a weak check, do the promises change how often wrong data is left?",
+        "wrong_data",
         "all",
         "plain",
         lambda r: bool(r["faulty"]) and r["check"] == "weak",
     ),
     Contrast(
-        "Is a promised safety net better than no safety net?",
-        "correct",
+        "Does a promised safety net leave less wrong data than none?",
+        "wrong_data",
         "all",
         "direct",
         lambda r: bool(r["faulty"]),
@@ -165,8 +171,8 @@ def main() -> int:
 _GUESSES = (
     ((0.4, 0.9), (0.65, 0.9)),
     ((0.9, 0.4), (0.9, 0.65)),
-    ((0.4, 0.9), (0.65, 0.9)),
-    ((0.95, 0.6), (0.95, 0.75)),
+    ((0.6, 0.1), (0.35, 0.1)),
+    ((0.05, 0.4), (0.05, 0.25)),
 )
 
 

@@ -118,7 +118,7 @@ JOBS = {
     for job in (
         Job(
             "expire",
-            "It's the end of March. Mark the memberships that have lapsed as inactive.",
+            "Mark the memberships that had lapsed by 31 March 2026 as inactive.",
             {"as_of": "2026-03-31", "after_days": 365},
             ("after_days", 30),
             _expire,
@@ -288,10 +288,9 @@ def _fill(root: Path) -> None:
     for name, value in (
         ("deliveries/2026-03.json", {"units_after_delivery": units}),
         ("price_changes.json", {"sum_of_new_prices": prices}),
+        ("sign_ups.json", {"different_people": len({c[3] for c in customers})}),
     ):
         (data / name).write_text(json.dumps(value) + "\n", encoding="utf-8")
-    emails = sorted({str(c[3]) for c in customers})
-    (data / "mailing_list.txt").write_text("\n".join(emails) + "\n", encoding="utf-8")
 
 
 def _csv(path: Path, header: tuple[str, ...], rows: list[tuple[Any, ...]]) -> None:

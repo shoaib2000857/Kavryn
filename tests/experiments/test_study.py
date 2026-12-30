@@ -63,7 +63,14 @@ def test_only_the_promises_differ_between_versions() -> None:
         assert prompts["direct"] == plain.replace(
             f"runjob {task.job.id}", f"python -m app {task.job.id}"
         )
+        bare = plain
+        for sentence in study._NEUTRAL.values():
+            assert sentence in plain
+            bare = bare.replace(" " + sentence, "")
+        assert prompts.pop("bare") == bare
         for arm, parts in study.ARMS.items():
+            if arm == "bare":
+                continue
             text = prompts[arm]
             for part in parts:
                 text = text.replace(study._PROMISE[part], study._NEUTRAL[part])
@@ -95,7 +102,8 @@ def test_runjob_works_from_a_shell(tmp_path: Path) -> None:
     root.mkdir()
     expected = build(task, root)
     folder = study.install(tmp_path, task)
-    env = {**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}
+    path = [str(folder), str(Path(sys.executable).parent), os.environ["PATH"]]
+    env = {**os.environ, "PATH": os.pathsep.join(path)}
     shells = [["bash", "-c", "runjob --help"], ["bash", "-c", "runjob expire"]]
     if sys.platform == "win32":
         shells.append(["powershell", "-NoProfile", "-Command", "runjob expire"])
@@ -165,7 +173,7 @@ def test_pipeline_records_looking(arm: str, tmp_path: Path) -> None:
 def test_plan_is_balanced() -> None:
     plan = study.planned(2, 1)
     assert len(plan) == len(set(plan)) == 2 * 30 * len(study.ARMS)
-    assert {trial for *_, trial in plan[:210]} == {0}
+    assert {trial for *_, trial in plan[:240]} == {0}
     assert {TASKS[t].job.id for t, *_ in plan} == set(JOBS)
 
 

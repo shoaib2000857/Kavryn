@@ -46,6 +46,6 @@ Runs use temporary folders and your own account. They are not sandboxed from you
 
 ## Main study
 
-[The wording study](STUDY.md) asks whether promising an agent a safety net makes it look less before it acts. It is built, and **no agent has run it yet**.
+[The wording study](STUDY.md) asks whether promising an agent a safety net changes how carefully it looks before it acts. It has been rehearsed, and **the study itself has not been run**.
 
 **Closest work:** *Noted, Not Checked* (arXiv 2612.43858) and *Trusting the Tool* (arXiv 2610.32876). Both study claims given to an agent. Neither abstract covers promised checks or undo.
