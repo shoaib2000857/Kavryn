@@ -97,8 +97,8 @@ kavryn drill migrate
 | Claude Code | Hooks. Tested in live sessions |
 | Codex | Hooks. Tested in live sessions |
 | Gemini CLI, Cursor | Hooks, written from their documentation. **Not yet tested live** |
-| Anything that supports MCP | [`kavryn mcp`](docs/HARNESSES.md#mcp) offers your actions as tools |
-| Your own agent | [Python](docs/SDK.md) or [JavaScript](packages/npm/README.md) |
+| Anything that supports MCP | [`kavryn mcp`](https://github.com/shoaib2000857/Kavryn/blob/main/docs/HARNESSES.md#mcp) offers your actions as tools |
+| Your own agent | [Python](https://github.com/shoaib2000857/Kavryn/blob/main/docs/SDK.md) or [JavaScript](https://github.com/shoaib2000857/Kavryn/blob/main/packages/npm/README.md) |
 
 ## What it does not do
 
@@ -108,14 +108,14 @@ kavryn drill migrate
 
 ## Documentation
 
-- [Configuration](docs/CONFIG.md): every setting, and how a run works
-- [Recipes](docs/RECIPES.md): databases, deployments, bulk file changes
-- [Agents and MCP](docs/HARNESSES.md): setup and differences for each agent
-- [Python SDK](docs/SDK.md)
-- [Security and limits](SECURITY.md)
-- [Architecture decisions](docs/DECISIONS.md)
+- [Configuration](https://github.com/shoaib2000857/Kavryn/blob/main/docs/CONFIG.md): every setting, and how a run works
+- [Recipes](https://github.com/shoaib2000857/Kavryn/blob/main/docs/RECIPES.md): databases, deployments, bulk file changes
+- [Agents and MCP](https://github.com/shoaib2000857/Kavryn/blob/main/docs/HARNESSES.md): setup and differences for each agent
+- [Python SDK](https://github.com/shoaib2000857/Kavryn/blob/main/docs/SDK.md)
+- [Security and limits](https://github.com/shoaib2000857/Kavryn/blob/main/SECURITY.md)
+- [Architecture decisions](https://github.com/shoaib2000857/Kavryn/blob/main/docs/DECISIONS.md)
 
-The transaction engine underneath began as a cyber-defense project, which is now an [example](examples/cyber-defense/README.md).
+The transaction engine underneath began as a cyber-defense project, which is now an [example](https://github.com/shoaib2000857/Kavryn/blob/main/examples/cyber-defense/README.md).
 
 ## License
 
