@@ -4,16 +4,16 @@ This exposes explicit broker/coordinator contracts, not a generic shell or an
 agent loop. Authority is process-local and this alpha is not production hardened.
 """
 
-from aegis.broker.adapter import (
+from kavryn.engine.broker.adapter import (
     AdapterDescriptor,
     AdapterLimits,
     AdapterPermissions,
     AdapterResult,
     ToolAdapter,
 )
-from aegis.broker.broker import ActionBroker
-from aegis.broker.registry import AdapterRegistry
-from aegis.core.actions import (
+from kavryn.engine.broker.broker import ActionBroker
+from kavryn.engine.broker.registry import AdapterRegistry
+from kavryn.engine.core.actions import (
     ActionDefinition,
     ActionParameter,
     ActionResources,
@@ -21,21 +21,21 @@ from aegis.core.actions import (
     ActionValueType,
     VerificationContract,
 )
-from aegis.core.coordinator import (
+from kavryn.engine.core.coordinator import (
     ActionTransactionCoordinator,
     ReceiptPersistenceError,
     VerificationCheck,
     VerificationOutcome,
     Verifier,
 )
-from aegis.core.receipt import ExecutionReceipt, verify_execution_receipt
-from aegis.core.transaction import ActionTransaction, TransactionState
-from aegis.demo import run_transaction_demo
-from aegis.domain.action import ActionRequest
-from aegis.domain.case import Case
-from aegis.domain.scope import ScopePolicy
-from aegis.evidence.sqlite_store import SQLiteEvidenceStore
-from aegis.policy.approval import Approval
+from kavryn.engine.core.receipt import ExecutionReceipt, verify_execution_receipt
+from kavryn.engine.core.transaction import ActionTransaction, TransactionState
+from kavryn.engine.demo import run_transaction_demo
+from kavryn.engine.domain.action import ActionRequest
+from kavryn.engine.domain.case import Case
+from kavryn.engine.domain.scope import ScopePolicy
+from kavryn.engine.evidence.sqlite_store import SQLiteEvidenceStore
+from kavryn.engine.policy.approval import Approval
 
 __version__ = "0.1.0"
 

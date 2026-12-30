@@ -1,5 +1,4 @@
-"""Allow ``python -m kavryn`` without adding another CLI implementation."""
+from kavryn.cli import main
 
-from aegis.cli import main
-
-raise SystemExit(main())
+if __name__ == "__main__":
+    raise SystemExit(main())

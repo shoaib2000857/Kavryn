@@ -4,8 +4,8 @@ import pytest
 from scripts.check_release import validate_members
 
 import kavryn
-from aegis.broker.broker import ActionBroker
-from aegis.core.receipt import ExecutionDisposition
+from kavryn.engine.broker.broker import ActionBroker
+from kavryn.engine.core.receipt import ExecutionDisposition
 
 
 def test_public_sdk_preserves_existing_type_identity_and_schema_ids() -> None:
