@@ -23,7 +23,7 @@ if (result.result !== "verified") {
 
 | Result | Meaning |
 |---|---|
-| `verified` | It ran and every check passed |
+| `verified` | It ran and the declared checks passed |
 | `undone` | It did not work, and the undo was checked |
 | `needs_attention` | The real state is uncertain |
 | `blocked` | It did not run |

@@ -76,8 +76,9 @@ kavryn drill migrate
 ## What it does
 
 - **Redirects risky commands.** If the agent types `alembic upgrade head`, Kavryn blocks it and gives the agent the `kavryn run` command to use.
+- **Asks the agent to look first.** Kavryn tells it that checks don't replace reading the script and data.
 - **Lets the agent try again.** After an undo, it sees what failed and can fix the cause and rerun. After three failed attempts it is told to stop and ask you.
-- **Reports one of five results.** Only `VERIFIED` means it worked.
+- **Reports one of five results.** Only `VERIFIED` means it passed, and Kavryn names exactly what it checked.
 - **Checks the work at the end.** When the agent says it is done, Kavryn runs your `[done]` checks. If they fail, it sends the agent back, at most twice, then tells you what is still failing.
 - **Survives crashes.** If a run is killed partway, that target stays blocked until someone settles it with `kavryn recover`.
 - **Keeps you in charge.** Agents can't change the rules: any edit to `kavryn.toml` needs your approval again. Actions without an undo wait for you.
@@ -85,7 +86,7 @@ kavryn drill migrate
 
 | Result | Meaning | Exit code |
 |---|---|---|
-| `VERIFIED` | It ran and every check passed | 0 |
+| `VERIFIED` | It ran and the checks you wrote passed. Nothing else was checked | 0 |
 | `UNDONE` | It did not work, and the undo was checked | 10 |
 | `NEEDS ATTENTION` | The real state is uncertain | 11 |
 | `BLOCKED` | The action did not run | 12 |

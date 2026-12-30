@@ -100,7 +100,9 @@ def _tool(action: Action) -> dict[str, Any]:
     end = "undoes it if a check fails" if action.undoable else "reports whether it worked"
     return {
         "name": f"run_{action.name.replace('-', '_')}",
-        "description": f"{action.summary} ({action.target}). Runs it, checks the result and {end}.",
+        "description": f"{action.summary} ({action.target}). Runs it, checks the result and {end}. "
+        f"Checks only: {', '.join(check.name for check in action.checks)}. Read the script, "
+        "settings and data it uses before you call this.",
         "inputSchema": {
             "type": "object",
             "properties": properties,

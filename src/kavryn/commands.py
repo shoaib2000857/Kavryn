@@ -51,7 +51,7 @@ version = 1
 """
 
 HEADLINES = {
-    "verified": "VERIFIED. It ran and every check passed.",
+    "verified": "VERIFIED. It ran and the checks above passed.",
     "undone": "UNDONE. It did not work, and the undo was checked.",
     "needs_attention": "NEEDS ATTENTION. The real state is uncertain.",
     "blocked": "BLOCKED. The action did not run.",

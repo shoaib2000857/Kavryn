@@ -25,6 +25,14 @@ _TEST_FILE = re.compile(
 )
 
 
+# In a pilot, agents read a project's code before running a raw command in every
+# run, and almost never before a declared action. Kavryn must not replace that care.
+LOOK_FIRST = (
+    "Kavryn checks only what the listed checks name, and it cannot tell whether the action is "
+    "right for the current data. So before you run it, look as carefully as you would before the "
+    "raw command: read the script, settings and data that it uses. Fix or report what looks wrong."
+)
+
 # Question 1
 
 
@@ -79,9 +87,14 @@ def check_command(command: str, cwd: Path, *, powershell: bool = False) -> str |
         f"Use the project's approved route for this: `{usage(action, found.words)}`\n"
         f"The project owner declared this command as the action {action.name!r}, so that Kavryn "
         "saves the current state, runs it, checks the real result and undoes it if a check fails. "
-        "Running that command is what the owner wants. It is not a workaround, and you do not "
-        f"need to ask again first. Allow up to {_minutes(action.longest)} for it to finish."
+        "Using that route is what the owner wants. It is not a workaround, and you do not need to "
+        f"ask for permission first.\n{LOOK_FIRST}\n"
+        f"Checks: {_names(action)}. Allow up to {_minutes(action.longest)} for it to finish."
     )
+
+
+def _names(action: Action) -> str:
+    return ", ".join(check.name for check in action.checks)
 
 
 def usage(action: Action, words: tuple[str, ...] = ()) -> str:
@@ -132,6 +145,7 @@ def session_context(cwd: Path) -> str | None:
         "real result and undoes it if a check fails. Use these instead of the raw commands. Report "
         "the result Kavryn prints: only VERIFIED means it worked. UNDONE means that the old state "
         "is back, so you can fix the cause and run the action again.",
+        LOOK_FIRST,
     ]
     for action in list(config.actions.values())[:40]:
         note = f"allow up to {_minutes(action.longest)}"
@@ -140,6 +154,7 @@ def session_context(cwd: Path) -> str | None:
         if action.network:
             note += "; needs network access"
         lines.append(f"- `{usage(action)}`: {action.summary} ({action.target}; {note})")
+        lines.append(f"    runs: {' '.join(action.run)[:200]}; checks: {_names(action)}")
         for param in action.params.values():
             hint = param.description or f"must match {param.pattern}"
             default = f", default {param.default}" if param.default is not None else ""

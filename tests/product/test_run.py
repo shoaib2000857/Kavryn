@@ -321,7 +321,7 @@ def test_a_fixed_cause_can_be_run_again(project: Project) -> None:
     assert project.run(config).result == "undone" and project.db == "original"
     (project.root / "wanted.txt").write_text("new")
     done = project.run(config)
-    assert done.result == "verified" and done.next == "" and project.db == "new"
+    assert done.result == "verified" and project.db == "new"
 
 
 def test_private_output_is_not_shown(project: Project) -> None:

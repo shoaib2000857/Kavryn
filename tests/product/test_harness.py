@@ -268,3 +268,15 @@ def test_gate_can_check_work_that_git_cannot_see(gated: Project) -> None:
     gated.git("commit", "-qam", "config")
     guard.begin_session(gated.root, "s1")
     assert finish(gated).feedback
+
+
+def test_kavryn_never_presents_itself_as_a_reason_not_to_look(project: Project) -> None:
+    config = project.trusted(project.action())
+    context = str(guard.session_context(project.root))
+    redirect = str(guard.check_command("dbtool set x", project.root))
+    for text in (context, redirect):
+        assert "only what" in text and "read the script" in text
+    assert "checks: value is right" in context and "tool.py set new" in context
+    outcome = project.run(config)
+    assert outcome.result == "verified"
+    assert "value is right" in outcome.next and "nothing else" in outcome.next

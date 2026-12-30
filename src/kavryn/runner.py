@@ -155,6 +155,12 @@ def run_declared(
         )
         if outcome.result == "undone" and not drill:
             outcome.next = _next_step(config, len(store.undone_since(name, time.time() - 3600)))
+        if outcome.result == "verified":
+            names = ", ".join(check.name for check in action.checks)
+            outcome.next = (
+                f"Kavryn checked this and nothing else: {names}. If the request needs more than "
+                "that to be true, check it yourself before you report success."
+            )
         return outcome
 
 
