@@ -4,13 +4,13 @@ import pytest
 from scripts.check_release import validate_members
 
 import kavryn
-from aegis.broker.broker import ActionBroker
-from aegis.core.receipt import ExecutionDisposition
+from kavryn.engine.broker.broker import ActionBroker
+from kavryn.engine.core.receipt import ExecutionDisposition
 
 
 def test_public_sdk_preserves_existing_type_identity_and_schema_ids() -> None:
     assert kavryn.ActionBroker is ActionBroker
-    assert kavryn.__version__ == "0.1.0"
+    assert kavryn.__version__ == "0.2.0"
     receipt = kavryn.run_transaction_demo()
     assert receipt.schema_version == "aegis.execution_receipt/v1"
     assert receipt.disposition is ExecutionDisposition.COMMITTED
@@ -39,7 +39,6 @@ def test_release_requires_attribution_and_typed_sdk() -> None:
         [
             "kavryn/__init__.py",
             "kavryn/py.typed",
-            "aegis/py.typed",
             "kavryn-0.1.0.dist-info/licenses/LICENSE",
             "kavryn-0.1.0.dist-info/licenses/NOTICE",
         ],

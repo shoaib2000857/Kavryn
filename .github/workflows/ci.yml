@@ -3,28 +3,28 @@ name: CI
 on:
   pull_request:
   push:
+    branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  quality:
-    name: Unit, types, lint, and schemas
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.12"
 
       - name: Install uv
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
@@ -33,11 +33,42 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Install locked development dependencies
+      - name: Install locked dependencies
         run: uv sync --locked --extra dev
 
-      - name: Run unit tests
+      - name: Run tests
         run: uv run pytest -q
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Test the JavaScript client
+        shell: bash
+        run: |
+          source .venv/bin/activate 2>/dev/null || source .venv/Scripts/activate
+          cd packages/npm && node --test
+
+  quality:
+    name: Lint, types and packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: "0.12.16"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
 
       - name: Check formatting and lint
         run: |
@@ -45,48 +76,51 @@ jobs:
           uv run ruff check .
 
       - name: Type-check
-        run: uv run mypy
+        run: |
+          uv run mypy
+          uv run mypy --platform win32
 
-      - name: Check exported JSON Schemas
-        run: uv run python scripts/export_schemas.py --check
+      - name: Check versions agree
+        run: uv run python scripts/check_versions.py
 
-      - name: Build and inspect downloadable SDK distributions
+      - name: Build and inspect packages
         run: |
           uv build --out-dir dist
           uv run python scripts/check_release.py dist
 
-      - name: Smoke-test installed wheel outside the checkout
-        shell: bash
+      - name: Test the wheel outside the checkout
         run: |
-          KAVRYN_SMOKE_DIR="$(mktemp -d)"
-          uv venv --python 3.12 "$KAVRYN_SMOKE_DIR/venv"
-          uv pip install --python "$KAVRYN_SMOKE_DIR/venv/bin/python" dist/*.whl
-          cd "$KAVRYN_SMOKE_DIR"
-          "$KAVRYN_SMOKE_DIR/venv/bin/python" -I -c 'import kavryn; assert kavryn.verify_execution_receipt(kavryn.run_transaction_demo())'
-          "$KAVRYN_SMOKE_DIR/venv/bin/kavryn" --version
-          "$KAVRYN_SMOKE_DIR/venv/bin/kavryn" doctor
-          "$KAVRYN_SMOKE_DIR/venv/bin/kavryn" demo --fail-verification
+          SMOKE="$(mktemp -d)"
+          uv venv "$SMOKE/venv"
+          uv pip install --python "$SMOKE/venv/bin/python" dist/*.whl
+          export PATH="$SMOKE/venv/bin:$PATH" KAVRYN_HOME="$SMOKE/home"
+          mkdir "$SMOKE/project" && cd "$SMOKE/project"
+          kavryn --version
+          kavryn init --yes --harness claude-code --harness codex
+          printf '[actions.touch]\ntarget = "files:x"\ncapture = { files = ["x"] }\nrun = ["touch", "x"]\n[[actions.touch.check]]\nname = "x exists"\ncommand = ["test", "-f", "x"]\n' >> kavryn.toml
+          KAVRYN_TRUST="$(kavryn trust --print)" kavryn run touch
+          kavryn receipt verify .kavryn/receipts/*.json
 
-      - name: Upload checked SDK downloads
+      - name: Upload packages
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: kavryn-sdk-${{ github.sha }}
+          name: python-packages
           path: dist/
           if-no-files-found: error
-          retention-days: 14
 
-  docker-integration:
-    name: Synthetic Docker integration
+  example:
+    name: Cyber-defense example
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      UV_PYTHON: "3.12"
+      PYTHONPATH: src
+    defaults:
+      run:
+        working-directory: examples/cyber-defense
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.12"
 
       - name: Install uv
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
@@ -95,11 +129,17 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Install locked development dependencies
+      - name: Install locked dependencies
+        working-directory: .
         run: uv sync --locked --extra dev
 
-      - name: Confirm ephemeral runner Docker is available
-        run: docker info
+      - name: Run unit tests and type checks
+        run: |
+          ../../.venv/bin/python -m pytest -q
+          ../../.venv/bin/python -m mypy
 
-      - name: Run authorized local-range integrations
-        run: uv run pytest tests/integration -q -m integration
+      - name: Check exported JSON Schemas
+        run: ../../.venv/bin/python scripts/export_schemas.py --check
+
+      - name: Run Docker integrations
+        run: ../../.venv/bin/python -m pytest tests/integration -q -m integration

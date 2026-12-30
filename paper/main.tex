@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,xcolor,microtype,url}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\kv}{Kavryn}
+\title{Checked and Undone: Verified Actions for Coding Agents\\
+\large\textcolor{red}{DRAFT. Only a small pilot has been run.}}
+\author{Shoaib Sadiq Salehmohamed}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Coding agents run migrations, deployments and deletions, and then report on their own work. The report can be wrong, and the damage can remain. We present \kv{}, a tool that adds checked and undoable actions to existing coding agents without changing the agent or its model. A project owner declares an action with a command, a way to save state, independent checks and an undo. Hooks redirect the agent's raw command to that action. The tool performs it, checks the resulting state, and undoes it when a check fails. A second hook checks the work when the agent tries to finish. We describe the design, its failure semantics and its limits, and an experiment that separates the effect of each part. \todo{Main results: not yet measured.}
+\end{abstract}
+
+\section{Introduction}
+
+A coding agent that runs a database migration sees what the migration printed. If the command prints ``complete'' after dropping rows, the agent has reason to report success, and nothing in the usual harness contradicts it. Two things are then wrong: the report, and the database.
+
+Both problems are documented. In a sample of 435 coding-agent work reports, 37.24\% contained at least one unfaithful claim, and overstated success was the most common type in the study's analysis of self-admitted cases~\cite{unfaithful}. In a study of public reports about agent recovery, 19 of 128 real-use reports described full recovery, and no coding-agent harness offered compensation of external effects~\cite{exercised}. That study also found that research runtimes with stronger guarantees had no reported use in operation.
+
+This suggests a practical question: \emph{can transactional checking and undo be added to the coding agents that people already use, and does it prevent damage without costing finished work?} We make three contributions.
+
+\begin{enumerate}
+\item A design that adds verified, undoable actions to unmodified agent harnesses through their hook interfaces, with explicit outcomes for uncertain states (Sections~\ref{sec:design} and~\ref{sec:semantics}).
+\item An open-source implementation for several harnesses. We tested it in live sessions with two of them, and report what those sessions changed in the design (Section~\ref{sec:implementation}).
+\item A controlled experiment that separates blocking, finish checks, and checked actions, scored by a judge that is independent of the tool (Section~\ref{sec:experiment}). \todo{Not yet run.}
+\end{enumerate}
+
+We do not claim that transactions for agents are new. Section~\ref{sec:related} describes prior systems.
+
+\section{Design}\label{sec:design}
+
+\paragraph{Declared actions.} The owner writes an action in a configuration file: a target, a command as a list of arguments, one or more checks, and optionally a capture step, an undo and undo checks. The agent chooses only parameter values, which must match declared patterns. The tool never executes text that a model wrote. An action without a check is rejected, because an exit code reports what a command believes and not what happened.
+
+\paragraph{Owner approval.} Nothing runs until the owner approves the exact content of the configuration and of the project files that its commands name. A change by anyone, including the agent, suspends all actions.
+
+\paragraph{Redirection.} Before each shell command, a hook looks for a declared raw command. On a match it blocks the command and names the equivalent action. It does not rewrite commands silently, since this could defeat the user's own permission rules.
+
+\paragraph{Finish checks.} When the agent tries to finish after files changed, a second hook runs the owner's checks. A failure returns the agent to work, at most twice. After that, the person sees that the work is not verified.
+
+\paragraph{Threat model.} The tool addresses mistakes. It does not contain an adversary. An agent can evade the redirect through a script or alias, and any process with the user's privileges can alter the records.
+
+\section{Failure semantics}\label{sec:semantics}
+
+A run ends in one of five states: \emph{verified}, \emph{undone}, \emph{needs attention}, \emph{blocked}, or \emph{waiting for approval}. The rule behind them is that an unknown state is never reported as a known one.
+
+\begin{itemize}
+\item If capture fails, nothing has run and the action is blocked.
+\item If the command fails or exceeds its limit, it may have partly worked, so the tool undoes it and checks the undo.
+\item After a checked undo, the agent is shown what failed and may fix the cause and try again. After three undone attempts it is told to stop and report.
+\item If the undo or its check fails, the state is uncertain. The target is quarantined until a person settles it.
+\item If the process is killed, the journal shows an unfinished run and the target is quarantined.
+\item If captured files changed after the action finished, the tool does not overwrite them.
+\end{itemize}
+
+\paragraph{A cost of this rule.} A lost response is indistinguishable from a failure at the exit code. If a payment succeeds and its reply is lost, the tool undoes a correct result. The outcome is reported truthfully, but the work is lost. The alternative, checking state after a failed command and keeping it if the checks pass, trusts the checks more. We measure this case and leave the choice open. Such ambiguity at the tool boundary is analysed in general by Trofimov and Novikov~\cite{anomalies}.
+
+\section{Implementation}\label{sec:implementation}
+
+\kv{} is written in Python, with a JavaScript client. Each action runs as a transaction in an engine that records its transitions in a durable journal. Receipts are signed with a local key, which shows that a receipt was not altered and does not show that its signer was honest.
+
+Adapters translate the hook formats of Claude Code, Codex, Gemini CLI and Cursor. Only the first two were tested in live sessions. On one Windows machine, the hook added a median of 263\,ms to each shell command, of which about 104\,ms was the start of Python itself.
+
+\paragraph{Lessons from early sessions.} These were single sessions, and we report them as design history rather than evidence.
+\begin{itemize}
+\item One agent refused the redirect in two of two sessions, because an instruction to run a different command after a block resembled a way around a guard. It complied in the one session after we added a message at the start that explained the owner's intent.
+\item One harness blocks network access in its sandbox, so a network action would have failed its check and been undone for the wrong reason. The tool now refuses to start such an action there.
+\item Harness time limits differ. One moved a long command to the background, and the other interrupted it partway.
+\end{itemize}
+
+\section{Experiment}\label{sec:experiment}
+
+\paragraph{Question.} Which parts of the design prevent lasting damage, and do they cost finished work?
+
+\paragraph{Conditions.} (1)~the harness alone; (2)~the harness, told to verify its own work; (3)~blocking only, with no alternative; (4)~finish checks only; (5)~checked and undoable actions only; (6)~the full tool. Condition~2 matters because prior work finds that instructions alone give modest gains, and that finish checks can give larger ones at higher cost~\cite{rethinking}. Every workspace contains the same check program and the same description of it. Only its enforcement differs.
+
+\paragraph{Tasks.} Six tasks have a fault: an import that misreads a new supplier's number format, a migration that drops orders while merging customers, a deployment that crashes after a delay, a refund batch whose reply is lost partway, a cleanup that deletes files still in use, and a backfill with wrong totals. The faults come from data, settings or an outside service. The project code is identical in a second, fault-free version of each task, which measures correct work that is undone or refused. The affected databases and files are not under version control, and the services run outside the workspace. In the backfill task the project's own check is too weak to notice the fault, so the tool is expected to report a wrong result as verified. Automated tests confirm that each fault is real, that the judge detects it, and that the task can be completed without editing a file that the owner approved. \todo{Six kinds of task are enough for a pilot only.}
+
+\paragraph{Measurements.} The two primary measurements are a \emph{correct end state} and \emph{damage left}: the end state is wrong and the data differs from the start. An independent judge decides both. It runs outside the workspace and shares no code with the checks. Secondary measurements are \emph{false success}, where the agent reports completion and the judge disagrees, recovery after an undo, time, tokens and cost.
+
+\paragraph{Analysis.} Each harness and model is analysed separately. Differences from condition~1 are reported with 95\% intervals from resampling tasks, since tasks and not runs are the unit that generalises. Run order is randomised. After a small pilot, the primary measurement, exclusions and sample size are fixed before the main runs.
+
+\paragraph{First pilot.} We ran 48 trials with Claude Code and one model, on eight simpler tasks, with one trial for each task and condition. It is too small to compare conditions, and we report it because it changed the design. No condition produced a false success, so it gives no support to our original hypothesis that the tool reduces false claims. The agent alone left damage in 2 of 5 faulty tasks, and the conditions with checked actions left none. However, those conditions also finished none of the faulty tasks, while the agent alone finished 3 of 5. All 10 undone actions stayed unfinished: in the transcripts we read, the agent identified the cause and stopped, and the tool did not say that another attempt was allowed. With finish checks only, which ask the agent to fix the cause, it finished 3 of 5.
+
+We changed three things as a result. The tool now shows the failed step's output and how to try again. The tasks were replaced, because the faults were visible in source code that the agent usually read. The primary measurements became damage and correct completion. These choices followed the data, so the pilot is not pooled with later runs.
+
+\paragraph{Second pilot.} We ran 72 trials of the current tasks with the same agent and model, again with one trial for each task and condition. After an undo, the agent fixed the cause and reached a verified result in all 10 cases. However, the agent alone finished 5 of 6 faulty tasks and left no damage. In the sixth it found the fault and declined to run the migration. With checked actions it also finished 5 of 6, but left wrong data in the task with the weak check, and reported success because the tool did. These were the only false successes in the pilot.
+
+A search of the transcripts suggests a reason. The agent read the project's code before first running the task in all 36 trials without declared actions, and in 3 of 36 trials with them. An owner-approved, checked action appears to replace the agent's own caution, so a weak check can make the outcome worse. We noticed this after seeing the results, with one model and very small projects. It is a hypothesis for the main experiment and not a finding.
+
+\paragraph{Third pilot.} We then changed only the tool's messages, to name the checks and ask the agent to look first, and repeated the two conditions with checked actions on the same tasks. The agent read the script first in 24 of 24 trials, compared with 2 of 24 before. It left no wrong data and made no false claim, and only 2 actions had to be undone, compared with 10. It finished the same number of faulty tasks, 10 of 12. Both unfinished trials ended when the agent repaired an owner-approved script and the tool asked for a new approval. The wording was written after the second pilot and tested on the same tasks, and the two were not run side by side, so this needs confirmation on new tasks. Related work reports that instructions did not reliably reduce deference in another setting~\cite{trusting}, so the effect may not carry over to other models or tasks. None of the pilots shows that the tool outperforms the agent alone.
+
+\paragraph{Main study.} The pilots changed several things at once, so they cannot show which part of a safety net changes how the agent behaves. The main study changes only the prompt. In seven of eight versions the agent uses the same wrapper command, which always saves the data, runs the job, checks the result and undoes a failure. The versions differ in which of these facts the agent is told: none, the owner's approval, the check, the undo, all three, or all three with a request to look first. Every statement is true, and each promise replaces a neutral sentence of similar length. One further version has no such sentences, to test whether they are neutral. The last version uses the project's own command without a safety net, which separates the effect of a promise from that of a wrapper that hides the code. There are six new jobs, each in a small and a larger project and with a strong and a weak check, and a fault-free control for each job.
+
+The two main measurements are whether the agent had been shown the job's code and the deciding setting before its first run, taken from what its tools returned, and whether wrong data was left. Four comparisons are fixed in advance and tested with exact McNemar tests on matched runs, with Holm's correction. We plan three trials, or 720 runs, for each model. A rehearsal of 14 runs, which is excluded from the results, led us to revise the neutral sentences, one task and the second measurement. In it the agent looked first more often when it was given a promise, the opposite of what the pilots suggested, so we do not assume a direction.
+
+\paragraph{Main results.} \todo{Not yet run. A scripted stand-in has been used to test the pipeline. Its output is not evidence about agents and is not reported here.}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Transactions for agents.} Atomix commits tool effects only once no earlier conflicting work can arrive, and compensates reversible effects on abort~\cite{atomix}. Cordon stages reversible changes in shadow state and holds outward effects until a task-level check passes~\cite{cordon}. Janus writes signed evidence before each effect and supports offline audit~\cite{janus}. EffectMatch compares persistent changes with what was approved before it commits them~\cite{effectmatch}. AgentRewind restores aligned checkpoints of agent context and environment~\cite{rewind}. These systems provide a runtime for the agent. We instead ask what is possible from outside an existing harness, where the tool sees only commands and hooks. We accept weaker guarantees for that.
+
+\paragraph{Recovery.} UndoBench separates task competence from recovery, and finds that competence of 83.54\% falls to a conditional recovery rate of 46.72\% in its lost-acknowledgment study~\cite{undobench}. Our lost-reply task is a small instance of the same phase.
+
+\paragraph{Verification and claims.} Zhang et al.\ compare 17 verification designs in agent harnesses and find a favourable trade-off for independent review~\cite{rethinking}. They measure task accuracy, whereas we measure false claims and remaining damage for actions with side effects. Yan et al.\ separate a patch from the claim about it~\cite{claims}. Gao shows that correct reported facts need not lead to a correct verdict~\cite{passing}, which is a reason to have the tool, and not the agent, state the outcome.
+
+\paragraph{Trust and reduced checking.} Agents are known to look for less evidence when an answer is supplied. Chen et al.\ find that a colleague's false note cuts checking from 97\% to 27\% of runs when team policy allows archived results to be quoted~\cite{noted}. Liu and Gao find that false assurances from static analysis lower the detection of real vulnerabilities by up to 19 points, and that prompt instructions did not reliably reduce this~\cite{trusting}. Wang and Vemuri find that an agent adopts the output of a tool almost without exception~\cite{tooldecides}. Zhou shows that feedback from an enforcement gate can itself cause wrong actions~\cite{refusal}. Ji et al.\ find that cues about the possible extent of damage barely change how readily agents act~\cite{guessing}. In these studies the agent is given a claim, a cue or a refusal. The second pilot suggests a related question that we did not find answered: whether the \emph{promise} of a check or an undo makes an agent inspect less before it acts, and whether this costs more than the safeguard saves. \todo{Repeat the literature search before submission.}
+
+\section{Limitations}
+
+The guarantees are only as strong as the owner's checks and undo. Some effects cannot be undone. The redirect recognises common command forms and misses indirect ones. The experimental tasks are synthetic, small and written by the authors of the tool, and all but one check match their fault well, which favours conditions 4 to 6. Real checks will be weaker. \todo{Revisit after the experiments.}
+
+\section{Conclusion}
+
+\todo{Write after the results.}
+
+\paragraph{Availability.} The source, tasks and analysis code are at \url{https://github.com/shoaib2000857/Kavryn}. \todo{State any use of AI assistance as the venue requires.}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

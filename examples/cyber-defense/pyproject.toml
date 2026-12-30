@@ -1,0 +1,32 @@
+# Private example. It is tested in CI but never published.
+[project]
+name = "kavryn-example-cyber-defense"
+version = "0.0.0"
+description = "Cyber-defense example built on the Kavryn engine."
+requires-python = ">=3.11"
+dependencies = ["kavryn"]
+classifiers = ["Private :: Do Not Upload"]
+
+[project.scripts]
+aegis = "kavryn.engine.inspect_cli:main"
+
+[tool.uv.sources]
+kavryn = { path = "../..", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+pythonpath = ["src", "."]
+addopts = "-ra"
+markers = ["integration: requires Docker; see tests/integration/README.md"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+files = ["src", "tests", "scripts"]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false

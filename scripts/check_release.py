@@ -30,12 +30,12 @@ def validate_members(names: list[str], *, wheel: bool) -> None:
             for part in parts
         ) or name.endswith((".sqlite3", ".pyc", ".pem", ".key")):
             raise ValueError("private/cache payload in distribution")
-        if wheel and parts[0] not in {"aegis", "kavryn"} and not parts[0].endswith(".dist-info"):
+        if wheel and parts[0] != "kavryn" and not parts[0].endswith(".dist-info"):
             raise ValueError("unexpected wheel payload")
     for required in ("LICENSE", "NOTICE"):
         if not any(PurePosixPath(name).name == required for name in names):
             raise ValueError(f"distribution missing {required}")
-    for required in ("kavryn/__init__.py", "kavryn/py.typed", "aegis/py.typed"):
+    for required in ("kavryn/__init__.py", "kavryn/py.typed"):
         if not any(name.endswith(required) for name in names):
             raise ValueError(f"distribution missing {required}")
 

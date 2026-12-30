@@ -1,20 +1,27 @@
-# Contributing to Kavryn
+# Contributing
 
-Created and maintained by Shoaib Sadiq Salehmohamed. See NOTICE and CITATION.cff
-for attribution and optional research citation.
+You need Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
-Use Python 3.12+ and `uv sync --locked --extra dev`. Before proposing changes,
-read AGENTS.md, SECURITY.md, accepted architecture decisions, and current tasks.
-Run unit tests, Ruff, mypy and schema checks; run owned Docker integrations when
-changing worker, range, or verifier behavior. Keep inference out of default CI.
+```sh
+uv sync --extra dev
+uv run pytest
+uv run ruff format . && uv run ruff check .
+uv run mypy
+```
 
-Discuss architectural or security-boundary changes in an issue first. Submit
-small reviewable pull requests with requirements, tests, threat impact, and
-limitations documented. Do not fabricate results or weaken controls to pass tests.
-Never submit credentials, private telemetry, benchmark caches, or unauthorized
-target testing. Follow SECURITY.md for private vulnerability reporting.
+For the JavaScript client: `cd packages/npm && node --test`, with `kavryn` on your PATH or `KAVRYN_PROGRAM` set.
 
-Contributions intentionally submitted for inclusion are under Apache-2.0,
-subject to the license's contribution terms. Preserve applicable third-party
-license and attribution notices. No contributor license agreement is required
-by this guide. Open a discussion before proposing a separate agreement.
+The cyber-defense example has its own tests. In `examples/cyber-defense`, run `../../.venv/bin/python -m pytest`. Its integration tests need Docker.
+
+## Adding a harness
+
+An adapter only translates that harness's JSON. Add a format to `src/kavryn/harness/formats.py` and its settings to `src/kavryn/harness/setup.py`. The shared contract tests then cover it. Say in `docs/HARNESSES.md` whether you tested it in a live session.
+
+## Ground rules
+
+- Fix a bug by first adding a test that fails.
+- Never report success that wasn't checked, in code or in documentation.
+- Record changes to security boundaries in `docs/DECISIONS.md`.
+- Never commit credentials or private data.
+
+Contributions are accepted under Apache-2.0.
