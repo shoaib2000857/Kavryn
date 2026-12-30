@@ -7,6 +7,8 @@ from typing import Any
 
 import pytest
 
+from aegis.tools.static_analysis import make_semgrep_adapter
+from aegis.workers.container import ContainerRunResult, ContainerRunSpec, SourcePathError
 from kavryn.engine.broker.adapter import (
     AdapterDescriptor,
     AdapterLimits,
@@ -17,8 +19,6 @@ from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.base import ActorRole
 from kavryn.engine.domain.policy import RiskTier
 from kavryn.engine.evidence.store import InMemoryArtifactStore
-from aegis.tools.static_analysis import make_semgrep_adapter
-from aegis.workers.container import ContainerRunResult, ContainerRunSpec, SourcePathError
 
 VALID_SEMGREP_STDOUT = json.dumps(
     {

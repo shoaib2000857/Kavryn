@@ -10,6 +10,7 @@ from __future__ import annotations
 import subprocess
 import time
 
+from aegis.range.docker_cmd import DockerCommandError
 from kavryn.engine.broker.adapter import (
     AdapterDescriptor,
     AdapterLimits,
@@ -28,7 +29,6 @@ from kavryn.engine.core.actions import (
 )
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.policy import RiskTier
-from aegis.range.docker_cmd import DockerCommandError
 
 __all__ = ["ProxyLogsAdapter"]
 

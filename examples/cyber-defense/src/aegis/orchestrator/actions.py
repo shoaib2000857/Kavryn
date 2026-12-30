@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from aegis.providers.schemas import ProposedAction
+from aegis.repair.candidate import PatchCandidate
 from kavryn.engine.broker.adapter import AdapterResult
 from kavryn.engine.core.coordinator import (
     ActionTransactionCoordinator,
@@ -27,8 +29,6 @@ from kavryn.engine.domain.base import ActorRole, AwareDatetime
 from kavryn.engine.domain.case import Case
 from kavryn.engine.domain.scope import ScopePolicy
 from kavryn.engine.policy.approval import Approval, ApprovalDecision
-from aegis.providers.schemas import ProposedAction
-from aegis.repair.candidate import PatchCandidate
 
 __all__ = ["BrokeredContainmentResult", "BrokeredDefenderActions"]
 

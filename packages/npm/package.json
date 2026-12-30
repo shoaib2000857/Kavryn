@@ -1,0 +1,22 @@
+{
+  "name": "kavryn",
+  "version": "0.2.0",
+  "description": "Verified, undoable actions for AI agents. JavaScript client for the kavryn program.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE", "NOTICE"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shoaib2000857/Kavryn.git",
+    "directory": "packages/npm"
+  },
+  "homepage": "https://github.com/shoaib2000857/Kavryn#readme",
+  "bugs": "https://github.com/shoaib2000857/Kavryn/issues",
+  "keywords": ["ai-agents", "claude-code", "codex", "verification", "rollback"],
+  "license": "Apache-2.0",
+  "publishConfig": { "access": "public", "provenance": true }
+}

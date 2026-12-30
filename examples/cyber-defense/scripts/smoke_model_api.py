@@ -23,7 +23,6 @@ import os
 import time
 from urllib.parse import urlsplit
 
-from kavryn.engine.domain.policy import RiskTier
 from aegis.providers.hosted import (
     HostedOpenAICompatibleProvider,
     HostedProviderConfig,
@@ -35,6 +34,7 @@ from aegis.providers.schemas import (
     TaskRole,
     ToolDescriptor,
 )
+from kavryn.engine.domain.policy import RiskTier
 
 
 def _base_url(endpoint: str) -> str:

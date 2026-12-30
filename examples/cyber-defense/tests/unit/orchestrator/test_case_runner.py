@@ -8,7 +8,6 @@ import pytest
 from aegis.investigation.correlation import CorrelationReport
 from aegis.orchestrator.actions import BrokeredDefenderActions
 from aegis.orchestrator.case_runner import CaseDependencies, run_case
-from kavryn.engine.policy.approval import ApprovalDecision
 from aegis.providers.base import ReasoningProvider
 from aegis.providers.replay import ReplayProvider
 from aegis.providers.schemas import (
@@ -22,6 +21,7 @@ from aegis.providers.stub import StubProvider
 from aegis.repair.candidate import PatchCandidate
 from aegis.verifier.models import AssuranceOutcome
 from aegis.workflow.states import CaseState
+from kavryn.engine.policy.approval import ApprovalDecision
 from tests.unit.conftest import CONTAINMENT_PROPOSAL, REFUSAL
 
 

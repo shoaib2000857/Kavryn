@@ -16,13 +16,13 @@ from pathlib import Path
 
 import pytest
 
+from aegis.tools.static_analysis import make_bandit_adapter, make_semgrep_adapter
+from aegis.workers.container import ContainerRunSpec, run_container
 from kavryn.engine.broker.adapter import AdapterDescriptor, AdapterLimits, AdapterPermissions
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.base import ActorRole
 from kavryn.engine.domain.policy import RiskTier
 from kavryn.engine.evidence.store import InMemoryArtifactStore
-from aegis.tools.static_analysis import make_bandit_adapter, make_semgrep_adapter
-from aegis.workers.container import ContainerRunSpec, run_container
 
 pytestmark = pytest.mark.integration
 

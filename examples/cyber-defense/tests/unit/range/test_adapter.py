@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.domain.action import ActionRequest
-from kavryn.engine.domain.base import ActorRole
 from aegis.range.adapter import ProxyRuleAdapter
 from aegis.range.containment import ContainmentRule, read_rules
+from kavryn.engine.domain.action import ActionRequest
+from kavryn.engine.domain.base import ActorRole
 
 
 def _request() -> ActionRequest:

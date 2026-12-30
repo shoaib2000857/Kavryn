@@ -7,6 +7,15 @@ from typing import Any
 
 import pytest
 
+from aegis.investigation.correlation import CorrelationReport, InvestigationHypothesis
+from aegis.orchestrator.actions import BrokeredDefenderActions
+from aegis.orchestrator.case_runner import CaseDependencies
+from aegis.providers.schemas import ProposalKind, StructuredProposal
+from aegis.providers.stub import StubProvider
+from aegis.range.adapter import ProxyRuleAdapter
+from aegis.range.deployment import RangeDeploymentAdapter
+from aegis.repair.candidate import PatchCandidate, changed_files
+from aegis.verifier.models import AssuranceOutcome
 from kavryn.engine.broker.adapter import AdapterDescriptor, AdapterLimits, AdapterPermissions
 from kavryn.engine.broker.broker import ActionBroker
 from kavryn.engine.broker.mock import MockAdapter
@@ -30,16 +39,7 @@ from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.policy import RiskTier
 from kavryn.engine.evidence.audit import InMemoryAuditSink
 from kavryn.engine.evidence.store import InMemoryArtifactStore, sha256_digest
-from aegis.investigation.correlation import CorrelationReport, InvestigationHypothesis
-from aegis.orchestrator.actions import BrokeredDefenderActions
-from aegis.orchestrator.case_runner import CaseDependencies
 from kavryn.engine.policy.approval import Approval, ApprovalDecision
-from aegis.providers.schemas import ProposalKind, StructuredProposal
-from aegis.providers.stub import StubProvider
-from aegis.range.adapter import ProxyRuleAdapter
-from aegis.range.deployment import RangeDeploymentAdapter
-from aegis.repair.candidate import PatchCandidate, changed_files
-from aegis.verifier.models import AssuranceOutcome
 
 CASE_ID = "AGE-0001"
 

@@ -10,9 +10,9 @@ from collections.abc import Sequence
 
 from pydantic import Field
 
-from kavryn.engine.domain.base import AegisModel
 from aegis.verifier.gate import evaluate_assurance
 from aegis.verifier.models import AssuranceOutcome, CheckResult
+from kavryn.engine.domain.base import AegisModel
 
 
 class CandidateObservation(AegisModel):

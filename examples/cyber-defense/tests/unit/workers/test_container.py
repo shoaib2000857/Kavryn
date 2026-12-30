@@ -7,7 +7,6 @@ from typing import Any
 
 import pytest
 
-from kavryn.engine.core.sandbox import SandboxExecutionResult
 from aegis.workers.container import (
     ContainerRunError,
     ContainerRunSpec,
@@ -15,6 +14,7 @@ from aegis.workers.container import (
     resolve_read_only_source,
     run_container,
 )
+from kavryn.engine.core.sandbox import SandboxExecutionResult
 
 
 def test_resolves_the_allowed_root_itself(tmp_path: Path) -> None:

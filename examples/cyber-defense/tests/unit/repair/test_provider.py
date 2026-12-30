@@ -5,13 +5,13 @@ import json
 
 import pytest
 
-from kavryn.engine.domain.base import Digest
 from aegis.providers.hosted import HostedProviderConfig
 from aegis.repair.provider import (
     HostedPatchProvider,
     PatchGenerationError,
     PatchGenerationRequest,
 )
+from kavryn.engine.domain.base import Digest
 
 SOURCE = "def download(name):\n    return open(ROOT / name).read()\n"
 GOOD_SOURCE = (

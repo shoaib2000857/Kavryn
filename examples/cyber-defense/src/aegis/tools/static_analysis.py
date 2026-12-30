@@ -20,6 +20,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import PurePosixPath
 
+from aegis.tools.findings import (
+    FindingsParseError,
+    NormalizedFinding,
+    parse_bandit_json,
+    parse_semgrep_json,
+)
+from aegis.workers.container import ContainerRunResult, ContainerRunSpec, resolve_read_only_source
+from aegis.workers.container import run_container as _default_run_container
 from kavryn.engine.broker.adapter import AdapterDescriptor, AdapterResult, validate_parameters
 from kavryn.engine.core.actions import (
     ActionDefinition,
@@ -31,14 +39,6 @@ from kavryn.engine.core.actions import (
 )
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.evidence.store import ArtifactStore
-from aegis.tools.findings import (
-    FindingsParseError,
-    NormalizedFinding,
-    parse_bandit_json,
-    parse_semgrep_json,
-)
-from aegis.workers.container import ContainerRunResult, ContainerRunSpec, resolve_read_only_source
-from aegis.workers.container import run_container as _default_run_container
 
 __all__ = ["ContainerStaticAnalysisAdapter", "make_bandit_adapter", "make_semgrep_adapter"]
 

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from kavryn.engine.domain.policy import RiskTier
 from aegis.providers.schemas import (
     EvidenceContext,
     InferenceLimits,
@@ -10,6 +9,7 @@ from aegis.providers.schemas import (
     TaskRole,
     ToolDescriptor,
 )
+from kavryn.engine.domain.policy import RiskTier
 
 
 @pytest.fixture

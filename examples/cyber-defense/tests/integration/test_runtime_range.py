@@ -20,8 +20,6 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.domain.base import Digest
-from kavryn.engine.evidence.store import InMemoryArtifactStore
 from aegis.range.containment import ContainmentRule, write_rules
 from aegis.range.network import create_network, remove_network
 from aegis.range.provenance import DeploymentProvenance
@@ -35,6 +33,8 @@ from aegis.range.service import (
 from aegis.range.traffic import send_get
 from aegis.repair.hashing import hash_source_tree
 from aegis.telemetry.events import EventClassification, parse_proxy_log_line
+from kavryn.engine.domain.base import Digest
+from kavryn.engine.evidence.store import InMemoryArtifactStore
 
 pytestmark = pytest.mark.integration
 

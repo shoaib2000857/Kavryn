@@ -270,7 +270,9 @@ def _run_done_checks(config: Config) -> list[str]:
         if not result.passed:
             tail = result.output.decode("utf-8", "replace").strip()[-1500:]
             word = "failed" if result.status == "failed" else "could not run"
-            failed.append(f"{check.name} {word} ({result.detail})" + (f"\n{tail}" if tail else ""))
+            what = " ".join(check.command) if check.command else check.http
+            text = f"{check.name} {word} ({result.detail}). It ran: {what}"
+            failed.append(text + (f"\n{tail}" if tail else ""))
     return failed
 
 

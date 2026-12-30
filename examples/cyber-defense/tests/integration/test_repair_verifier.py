@@ -21,11 +21,6 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.broker.adapter import AdapterDescriptor, AdapterLimits, AdapterPermissions
-from kavryn.engine.domain.action import ActionRequest
-from kavryn.engine.domain.base import ActorRole, Digest
-from kavryn.engine.domain.policy import RiskTier
-from kavryn.engine.evidence.store import InMemoryArtifactStore
 from aegis.repair.candidate import PatchCandidate, changed_files
 from aegis.repair.hashing import hash_source_tree
 from aegis.repair.workspace import PatchApplyError, create_patch_workspace
@@ -39,6 +34,11 @@ from aegis.verifier.checks import (
 )
 from aegis.verifier.gate import evaluate_assurance
 from aegis.verifier.models import AssuranceOutcome
+from kavryn.engine.broker.adapter import AdapterDescriptor, AdapterLimits, AdapterPermissions
+from kavryn.engine.domain.action import ActionRequest
+from kavryn.engine.domain.base import ActorRole, Digest
+from kavryn.engine.domain.policy import RiskTier
+from kavryn.engine.evidence.store import InMemoryArtifactStore
 
 pytestmark = pytest.mark.integration
 

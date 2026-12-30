@@ -2,6 +2,35 @@
 
 Accepted decisions guide implementation. Changes require a new entry; do not rewrite history without noting supersession.
 
+## ADR-073 — Failed actions are undone, and time is real
+
+- **Status:** Accepted, 2026-12-30. Amends ADR-054.
+- **Problem:** Tests reproduced actions that failed halfway and were left in place, a 1-second limit that let a 3-second action commit, and five concurrent calls passing a budget of one.
+- **Decision:** An adapter exception or failed result becomes `FAILED`, and the coordinator then attempts the registered undo and checks it. Without an undo it still ends as a control failure. A result that arrives after its limit is a timeout. Transition times follow a real clock. Policy evaluation and budget reservation happen under one lock. A scope that differs from the fingerprint on its case is denied.
+- **Consequence:** Undo procedures must be safe to run against a half-finished change.
+
+## ADR-072 — Risk and network use come from the trusted declaration
+
+- **Status:** Accepted, 2026-12-30. Replaces the fixed table in ADR-017 for actions outside it, and ADR-021 for network use.
+- **Decision:** An action definition supplies its own risk tier when the built-in table has none. A declaration cannot change a tier that the table assigns, and R5 stays denied. `network = "declared"` is a label: Kavryn does not restrict network access.
+
+## ADR-071 — Cyber defense is an example, and the wheel ships only `kavryn`
+
+- **Status:** Accepted, 2026-12-30. Partly reverses ADR-068.
+- **Decision:** From 0.2.0 the package no longer installs the `aegis` package or command, because an unrelated `aegis` project is on PyPI. The engine moved to `kavryn.engine`. Stored records keep their `aegis.*` schema names and stay readable.
+
+## ADR-070 — Hooks read shell commands and block; they never rewrite or run them
+
+- **Status:** Accepted, 2026-12-30. Clarifies ADR-006.
+- **Decision:** Hooks may read a shell command to recognise a declared action, then block it and name the `kavryn run` command to use. Kavryn never executes text written by a model. It runs argument lists that the project owner wrote and approved with `kavryn trust`, with parameters that match declared patterns.
+- **Alternatives:** Wrapping commands with before and after hooks can miss the second hook. Silent rewriting could stop a user's own deny rules from matching.
+- **Limit:** This is a guardrail against mistakes. Scripts, aliases and other indirect calls can evade it, and it cannot contain a hostile process running as the same user.
+
+## ADR-069 — Kavryn is a tool for verified, undoable coding-agent actions
+
+- **Status:** Accepted, 2026-12-30. Owner approved the design in `docs/superpowers/specs/2026-12-30-kavryn-verified-actions-design.md`.
+- **Decision:** The product is `kavryn.toml`, `kavryn run`, the done gate, and hooks for coding agents. The existing transaction engine performs each run.
+
 ## ADR-068 — Apache-2.0 Kavryn SDK packaging and attribution
 
 - **Status:** Accepted, 2026-10-01. Owner approved Apache-2.0, credit preservation, pushing verified project changes and renaming the repository.

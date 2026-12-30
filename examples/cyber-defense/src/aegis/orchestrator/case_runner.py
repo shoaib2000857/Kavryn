@@ -43,7 +43,6 @@ import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from kavryn.engine.core.transaction import TransactionState
 from aegis.investigation.correlation import CorrelationReport
 from aegis.orchestrator.actions import BrokeredDefenderActions
 from aegis.providers.base import ReasoningProvider
@@ -60,6 +59,7 @@ from aegis.repair.candidate import PatchCandidate
 from aegis.verifier.models import AssuranceOutcome
 from aegis.workflow.states import CaseState, Trigger
 from aegis.workflow.transitions import apply_transition
+from kavryn.engine.core.transaction import TransactionState
 
 __all__ = ["CaseDependencies", "CaseTrace", "run_case"]
 

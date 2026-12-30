@@ -80,11 +80,11 @@ def run(
         set(value) & _BATCH_UNSAFE for value in untrusted
     ):
         return failed("a parameter contains characters that are unsafe for a Windows batch file")
-    options: dict[str, object] = (
-        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-        if sys.platform == "win32"
-        else {"start_new_session": True}
-    )
+    options: dict[str, object] = {}
+    if sys.platform == "win32":
+        options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        options["start_new_session"] = True
     try:
         process = subprocess.Popen(
             [program, *argv[1:]],

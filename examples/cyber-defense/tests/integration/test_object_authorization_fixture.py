@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.domain.base import Digest
 from aegis.repair.candidate import PatchCandidate, changed_files
 from aegis.repair.hashing import hash_source_tree
 from aegis.verifier.checks import check_clean_room_tests, check_diff_policy, check_source_integrity
 from aegis.verifier.gate import evaluate_assurance
 from aegis.verifier.models import AssuranceOutcome, CheckResult
+from kavryn.engine.domain.base import Digest
 
 pytestmark = pytest.mark.integration
 

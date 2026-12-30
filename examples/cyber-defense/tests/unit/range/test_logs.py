@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
+from aegis.range.logs import ProxyLogsAdapter
 from kavryn.engine.broker.adapter import ParameterValidationError
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.base import ActorRole
-from aegis.range.logs import ProxyLogsAdapter
 
 NOW = datetime(2026, 9, 25, tzinfo=UTC)
 TARGET = "service://demo-api-range"

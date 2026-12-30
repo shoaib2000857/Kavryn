@@ -6,9 +6,9 @@ from collections.abc import Callable
 
 from aegis.orchestrator.actions import BrokeredDefenderActions
 from aegis.orchestrator.case_runner import CaseDependencies, run_case
-from kavryn.engine.policy.approval import ApprovalDecision
 from aegis.reporting.case_report import render_human_report, render_json_report
 from aegis.workflow.states import CaseState
+from kavryn.engine.policy.approval import ApprovalDecision
 
 
 def test_json_report_round_trips_and_matches_the_trace(happy_deps: CaseDependencies) -> None:

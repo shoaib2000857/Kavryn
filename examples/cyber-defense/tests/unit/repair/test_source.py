@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.domain.base import Digest
 from aegis.providers.hosted import HostedProviderConfig
 from aegis.repair.candidate import DiffPolicyError, PatchCandidate, validate_diff_policy
 from aegis.repair.hashing import hash_source_tree
 from aegis.repair.provider import HostedPatchProvider, PatchGenerationError, PatchGenerationRequest
 from aegis.repair.source import SourceSpan, canonical_source_diff
 from aegis.repair.workspace import PatchApplyError, create_patch_workspace
+from kavryn.engine.domain.base import Digest
 
 
 @pytest.mark.parametrize("prefix", ["old mode 100644\nnew mode 100755\n", "GIT binary patch\n"])

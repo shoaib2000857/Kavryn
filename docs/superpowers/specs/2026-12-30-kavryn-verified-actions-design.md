@@ -1,6 +1,6 @@
 # Kavryn: verified, undoable actions for coding agents
 
-Date: 2026-12-30. Status: **draft, awaiting owner approval. Nothing here is implemented.**
+Date: 2026-12-30. Status: **approved by the owner on 2026-12-30.** Phase 0 results are in section 14.
 
 Items marked **[call]** are the author's proposals, not decisions the owner has stated.
 
@@ -285,8 +285,13 @@ Approving this design approves these, each to be recorded in `DECISIONS.md`:
 The SDK offers the same guarantees for custom agents:
 
 ```python
-@kavryn.action(target="crm:contacts", capture=read_contact, check=is_updated,
-               undo=restore_contact, undo_check=is_restored)
+@kavryn.action(
+    target="crm:contacts",
+    capture=read_contact,
+    check=is_updated,
+    undo=restore_contact,
+    undo_check=is_restored,
+)
 def update_contact(contact_id: str, email: str): ...
 ```
 
@@ -416,3 +421,20 @@ None of these block Phases 0 or 1.
 1. A private contact for security reports, before Phase 3.
 2. PyPI and npm publishing access, in Phase 3.
 3. An experiment budget, authors and a target venue, in Phase 5.
+
+## 14. Phase 0 results
+
+Small live trials on Windows with Claude Code 2.1.357 and Codex 0.180.0. They show feasibility, not rates.
+
+| Question | Result |
+|---|---|
+| Do agents follow the redirect? | Codex did in 2 of 2. Claude Code refused in 2 of 2 when it saw only the block message, because the redirect looked like a way around a guard. It complied in 1 of 1 once a session-start message explained that the owner wants it. |
+| Does `kavryn run` work in Codex's sandbox? | Writing `.kavryn/` and reading the home folder work. Network access is blocked. |
+| What happens at the harness's own timeout? | Claude Code moved the command to the background and it finished. Codex interrupted it partway. |
+
+Changes made because of this:
+
+1. A **session-start hook** lists the declared actions. The design had only two hooks.
+2. The redirect says that this is the owner's approved route and not a workaround.
+3. An action that needs the network is **blocked before it starts** inside Codex's sandbox, instead of failing its check and being undone for the wrong reason.
+4. The redirect says how long to allow.

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from kavryn.engine.domain.base import Digest
 from aegis.range.provenance import DeploymentProvenance
+from kavryn.engine.domain.base import Digest
 
 
 def test_deployment_provenance_round_trips(now: datetime) -> None:

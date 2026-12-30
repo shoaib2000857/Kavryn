@@ -14,10 +14,10 @@ from typing import Final, Literal
 
 from pydantic import Field, model_validator
 
-from kavryn.engine.domain.base import AegisModel, CaseId, Digest, RecordId, Uri
 from aegis.range.provenance import DeploymentProvenance
 from aegis.telemetry.events import EventClassification, NormalizedEvent
 from aegis.tools.findings import NormalizedFinding
+from kavryn.engine.domain.base import AegisModel, CaseId, Digest, RecordId, Uri
 
 __all__ = [
     "CorrelationReport",

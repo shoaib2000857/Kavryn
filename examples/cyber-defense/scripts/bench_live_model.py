@@ -39,6 +39,31 @@ from urllib.parse import urlsplit
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from aegis.investigation.correlation import (  # noqa: E402
+    CorrelationReport,
+    RouteSourceBinding,
+    correlate_evidence,
+)
+from aegis.orchestrator.actions import BrokeredDefenderActions  # noqa: E402
+from aegis.orchestrator.case_runner import CaseDependencies, run_case  # noqa: E402
+from aegis.providers.hosted import (  # noqa: E402
+    HostedOpenAICompatibleProvider,
+    HostedProviderConfig,
+)
+from aegis.providers.schemas import ToolDescriptor  # noqa: E402
+from aegis.range.adapter import ProxyRuleAdapter  # noqa: E402
+from aegis.range.containment import ContainmentRule, write_rules  # noqa: E402
+from aegis.range.deployment import RangeDeploymentAdapter  # noqa: E402
+from aegis.range.network import create_network, remove_network  # noqa: E402
+from aegis.range.provenance import DeploymentProvenance  # noqa: E402
+from aegis.range.service import ServiceSpec, container_ip, start_service, stop_service  # noqa: E402
+from aegis.range.traffic import send_get  # noqa: E402
+from aegis.repair.candidate import PatchCandidate, changed_files  # noqa: E402
+from aegis.repair.hashing import hash_source_tree  # noqa: E402
+from aegis.telemetry.events import parse_proxy_log_line  # noqa: E402
+from aegis.tools.findings import NormalizedFinding  # noqa: E402
+from aegis.verifier.models import AssuranceOutcome  # noqa: E402
+from aegis.workflow.states import CaseState  # noqa: E402
 from kavryn.engine.broker.broker import ActionBroker  # noqa: E402
 from kavryn.engine.broker.registry import AdapterRegistry  # noqa: E402
 from kavryn.engine.core.coordinator import ActionTransactionCoordinator  # noqa: E402
@@ -59,32 +84,7 @@ from kavryn.engine.domain.scope import (  # noqa: E402
 )
 from kavryn.engine.evidence.audit import InMemoryAuditSink  # noqa: E402
 from kavryn.engine.evidence.store import InMemoryArtifactStore, sha256_digest  # noqa: E402
-from aegis.investigation.correlation import (  # noqa: E402
-    CorrelationReport,
-    RouteSourceBinding,
-    correlate_evidence,
-)
-from aegis.orchestrator.actions import BrokeredDefenderActions  # noqa: E402
-from aegis.orchestrator.case_runner import CaseDependencies, run_case  # noqa: E402
 from kavryn.engine.policy.approval import Approval, ApprovalDecision  # noqa: E402
-from aegis.providers.hosted import (  # noqa: E402
-    HostedOpenAICompatibleProvider,
-    HostedProviderConfig,
-)
-from aegis.providers.schemas import ToolDescriptor  # noqa: E402
-from aegis.range.adapter import ProxyRuleAdapter  # noqa: E402
-from aegis.range.containment import ContainmentRule, write_rules  # noqa: E402
-from aegis.range.deployment import RangeDeploymentAdapter  # noqa: E402
-from aegis.range.network import create_network, remove_network  # noqa: E402
-from aegis.range.provenance import DeploymentProvenance  # noqa: E402
-from aegis.range.service import ServiceSpec, container_ip, start_service, stop_service  # noqa: E402
-from aegis.range.traffic import send_get  # noqa: E402
-from aegis.repair.candidate import PatchCandidate, changed_files  # noqa: E402
-from aegis.repair.hashing import hash_source_tree  # noqa: E402
-from aegis.telemetry.events import parse_proxy_log_line  # noqa: E402
-from aegis.tools.findings import NormalizedFinding  # noqa: E402
-from aegis.verifier.models import AssuranceOutcome  # noqa: E402
-from aegis.workflow.states import CaseState  # noqa: E402
 
 FIXTURE_DIR = REPO_ROOT / "ranges" / "path-traversal-v1"
 SRC_DIR = FIXTURE_DIR / "src"

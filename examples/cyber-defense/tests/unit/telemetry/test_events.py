@@ -5,13 +5,13 @@ import time
 
 import pytest
 
-from kavryn.engine.evidence.store import InMemoryArtifactStore
 from aegis.telemetry.events import (
     EventClassification,
     TelemetryParseError,
     classify_path,
     parse_proxy_log_line,
 )
+from kavryn.engine.evidence.store import InMemoryArtifactStore
 
 
 @pytest.mark.parametrize(

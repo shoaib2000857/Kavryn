@@ -6,8 +6,8 @@ import pytest
 from pydantic import ValidationError
 
 from aegis.workflow.approvals import resolve_approval
-from kavryn.engine.policy.approval import Approval, ApprovalDecision
 from aegis.workflow.states import Trigger
+from kavryn.engine.policy.approval import Approval, ApprovalDecision
 
 
 def _approval(now: datetime, **overrides: object) -> Approval:

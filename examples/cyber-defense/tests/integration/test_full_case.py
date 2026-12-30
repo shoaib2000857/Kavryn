@@ -32,6 +32,31 @@ from pathlib import Path
 
 import pytest
 
+from aegis.investigation.range import RangeEvidenceInvestigator, make_range_semgrep_adapter
+from aegis.orchestrator.actions import BrokeredDefenderActions
+from aegis.orchestrator.case_runner import CaseDependencies, run_case
+from aegis.providers.base import ReasoningProvider
+from aegis.providers.hosted import HostedOpenAICompatibleProvider, HostedProviderConfig
+from aegis.providers.schemas import ProposalKind, StructuredProposal, ToolDescriptor
+from aegis.providers.stub import StubProvider
+from aegis.range.adapter import ProxyRuleAdapter
+from aegis.range.containment import ContainmentRule, write_rules
+from aegis.range.deployment import RangeDeploymentAdapter
+from aegis.range.logs import ProxyLogsAdapter
+from aegis.range.network import create_network, remove_network
+from aegis.range.service import ServiceSpec, container_ip, start_service, stop_service
+from aegis.range.traffic import send_get
+from aegis.repair.candidate import PatchCandidate, changed_files
+from aegis.repair.hashing import hash_source_tree
+from aegis.reporting.case_report import render_human_report, render_json_report
+from aegis.verifier.checks import (
+    check_clean_room_tests,
+    check_diff_policy,
+    check_source_integrity,
+)
+from aegis.verifier.gate import evaluate_assurance
+from aegis.verifier.models import AssuranceOutcome
+from aegis.workflow.states import CaseState
 from kavryn.engine.broker.adapter import AdapterResult
 from kavryn.engine.broker.broker import ActionBroker
 from kavryn.engine.broker.registry import AdapterRegistry
@@ -61,32 +86,7 @@ from kavryn.engine.domain.scope import (
 from kavryn.engine.evidence.audit import InMemoryAuditSink, verify_audit_chain
 from kavryn.engine.evidence.sqlite_store import SQLiteEvidenceStore
 from kavryn.engine.evidence.store import InMemoryArtifactStore, sha256_digest
-from aegis.investigation.range import RangeEvidenceInvestigator, make_range_semgrep_adapter
-from aegis.orchestrator.actions import BrokeredDefenderActions
-from aegis.orchestrator.case_runner import CaseDependencies, run_case
 from kavryn.engine.policy.approval import Approval, ApprovalDecision
-from aegis.providers.base import ReasoningProvider
-from aegis.providers.hosted import HostedOpenAICompatibleProvider, HostedProviderConfig
-from aegis.providers.schemas import ProposalKind, StructuredProposal, ToolDescriptor
-from aegis.providers.stub import StubProvider
-from aegis.range.adapter import ProxyRuleAdapter
-from aegis.range.containment import ContainmentRule, write_rules
-from aegis.range.deployment import RangeDeploymentAdapter
-from aegis.range.logs import ProxyLogsAdapter
-from aegis.range.network import create_network, remove_network
-from aegis.range.service import ServiceSpec, container_ip, start_service, stop_service
-from aegis.range.traffic import send_get
-from aegis.repair.candidate import PatchCandidate, changed_files
-from aegis.repair.hashing import hash_source_tree
-from aegis.reporting.case_report import render_human_report, render_json_report
-from aegis.verifier.checks import (
-    check_clean_room_tests,
-    check_diff_policy,
-    check_source_integrity,
-)
-from aegis.verifier.gate import evaluate_assurance
-from aegis.verifier.models import AssuranceOutcome
-from aegis.workflow.states import CaseState
 
 pytestmark = pytest.mark.integration
 

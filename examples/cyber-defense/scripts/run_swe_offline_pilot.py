@@ -23,6 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from aegis.benchmarks.gvisor import EvaluationPlan, GVisorEvaluationAdapter  # noqa: E402
+from aegis.providers.hosted import HostedProviderConfig  # noqa: E402
+from aegis.repair.candidate import validate_diff_policy  # noqa: E402
+from aegis.repair.hashing import hash_source_tree  # noqa: E402
+from aegis.repair.provider import HostedPatchProvider, PatchGenerationRequest  # noqa: E402
+from aegis.repair.source import SourceSpan  # noqa: E402
 from kavryn.engine.broker.broker import ActionBroker  # noqa: E402
 from kavryn.engine.broker.registry import AdapterRegistry  # noqa: E402
 from kavryn.engine.domain import (  # noqa: E402
@@ -41,11 +46,6 @@ from kavryn.engine.domain.action import ActionRequest  # noqa: E402
 from kavryn.engine.domain.base import ActorRole  # noqa: E402
 from kavryn.engine.evidence.audit import InMemoryAuditSink, verify_audit_chain  # noqa: E402
 from kavryn.engine.evidence.store import InMemoryArtifactStore, sha256_digest  # noqa: E402
-from aegis.providers.hosted import HostedProviderConfig  # noqa: E402
-from aegis.repair.candidate import validate_diff_policy  # noqa: E402
-from aegis.repair.hashing import hash_source_tree  # noqa: E402
-from aegis.repair.provider import HostedPatchProvider, PatchGenerationRequest  # noqa: E402
-from aegis.repair.source import SourceSpan  # noqa: E402
 
 SELECTED = ("psf__requests-1142", "psf__requests-1327", "psf__requests-1339")
 CONTEXT = {

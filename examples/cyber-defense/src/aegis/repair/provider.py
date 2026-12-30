@@ -20,10 +20,10 @@ from uuid import uuid4
 
 from pydantic import Field, StringConstraints
 
-from kavryn.engine.domain.base import AegisModel, CaseId, Digest, Reason
 from aegis.providers.hosted import HostedApiError, HostedProviderConfig
 from aegis.repair.candidate import PatchCandidate, changed_files, validate_diff_policy
 from aegis.repair.source import SourceSpan, canonical_source_diff
+from kavryn.engine.domain.base import AegisModel, CaseId, Digest, Reason
 
 __all__ = [
     "HostedPatchProvider",

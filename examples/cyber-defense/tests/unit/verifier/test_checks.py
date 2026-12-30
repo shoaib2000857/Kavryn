@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.domain.base import Digest
 from aegis.repair.candidate import PatchCandidate
 from aegis.repair.hashing import hash_source_tree
 from aegis.tools.findings import NormalizedFinding
@@ -18,6 +17,7 @@ from aegis.verifier.checks import (
 from aegis.verifier.gate import evaluate_assurance
 from aegis.verifier.models import AssuranceOutcome, CheckStatus
 from aegis.workers.container import ContainerRunResult, ContainerRunSpec
+from kavryn.engine.domain.base import Digest
 
 PASSING_JUNIT = """<?xml version="1.0"?>
 <testsuites><testsuite name="pytest">

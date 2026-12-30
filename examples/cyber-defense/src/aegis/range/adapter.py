@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from threading import RLock
 
+from aegis.range.containment import ContainmentRule, read_rules, write_rules
 from kavryn.engine.broker.adapter import (
     AdapterDescriptor,
     AdapterLimits,
@@ -23,7 +24,6 @@ from kavryn.engine.core.actions import (
 )
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.policy import RiskTier
-from aegis.range.containment import ContainmentRule, read_rules, write_rules
 
 __all__ = ["ProxyRuleAdapter"]
 

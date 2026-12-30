@@ -27,7 +27,6 @@ from collections.abc import Callable
 
 from pydantic import Field
 
-from kavryn.engine.domain.base import AegisModel
 from aegis.providers.parsing import ProposalParseError, parse_with_bounded_repair
 from aegis.providers.schemas import (
     EvidenceContext,
@@ -36,6 +35,7 @@ from aegis.providers.schemas import (
     StructuredProposal,
     ToolDescriptor,
 )
+from kavryn.engine.domain.base import AegisModel
 
 __all__ = ["HostedApiError", "HostedOpenAICompatibleProvider", "HostedProviderConfig"]
 

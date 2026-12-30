@@ -14,8 +14,8 @@ from pathlib import PurePosixPath
 
 from pydantic import Field, ValidationInfo, field_validator
 
-from kavryn.engine.domain.base import AegisModel
 from aegis.range.docker_cmd import CommandRunner, DockerCommandError, default_runner
+from kavryn.engine.domain.base import AegisModel
 
 __all__ = ["ServiceSpec", "container_ip", "container_logs", "start_service", "stop_service"]
 

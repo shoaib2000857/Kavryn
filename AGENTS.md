@@ -1,42 +1,21 @@
 # Instructions for coding agents
 
-These instructions apply to any AI coding agent implementing Kavryn (formerly Aegis Defender).
+Kavryn gives coding agents verified, undoable actions. Read `README.md`, `SECURITY.md` and the newest entries in `docs/DECISIONS.md` first.
 
-## Source of truth
+| Path | Contents |
+|---|---|
+| `src/kavryn/runner.py` | One run, from capture to receipt |
+| `src/kavryn/guard.py`, `matcher.py`, `quick.py` | What the hooks decide |
+| `src/kavryn/harness/` | Format translation only, no policy |
+| `src/kavryn/engine/` | Transactions, policy, journal |
+| `packages/npm/` | JavaScript client |
+| `examples/cyber-defense/` | Example application, never published |
 
-1. Read `README.md`, `SECURITY.md`, and every document in `docs/` before proposing structural changes.
-2. Treat `docs/DECISIONS.md` as accepted architecture unless the owner explicitly changes a decision.
-3. Treat `docs/OPEN_QUESTIONS.md` as unresolved; do not silently choose high-impact answers.
-4. Update documentation, status tables, schemas, and acceptance criteria in the same change as implementation.
+Rules:
 
-## Safety and scope
-
-- Work only with local fixtures, explicitly authorized repositories, or documented benchmarks.
-- Never add arbitrary model-generated host-shell execution.
-- Never give the reasoning process direct production credentials or raw access to Docker/Kubernetes sockets.
-- All effectful operations must cross the typed action broker and deterministic policy engine.
-- External network access is deny-by-default and case-scoped.
-- Do not build offensive persistence, stealth, credential theft, or arbitrary-target automation.
-
-## Engineering expectations
-
-- Prefer a small working vertical slice over broad scaffolding.
-- Use typed domain models and narrow interfaces.
-- Keep orchestration deterministic and replayable.
-- Store immutable event/evidence records with content hashes.
-- Make adapters the only place where commands are constructed.
-- Keep the clean-room verifier outside the agent's writable boundary.
-- Unit-test policy denials and failure paths, not only successful behavior.
-- Never claim a capability is implemented until its acceptance tests pass.
-
-## Required change report
-
-Every implementation change must state:
-
-- requirement(s) satisfied;
-- files changed;
-- tests executed and results;
-- new permissions, tools, network paths, or secrets introduced;
-- threat-model impact;
-- documentation updated; and
-- remaining limitations.
+- Kavryn never executes text written by a model. Commands come from a trusted `kavryn.toml`.
+- Anything uncertain is reported as uncertain. Never turn an unknown state into success or "undone".
+- `quick.py` may only answer "certainly allowed". Hook code must not import the engine.
+- Write a failing test first. Run the commands in `CONTRIBUTING.md` before you finish.
+- Do not publish, push or change release settings unless the owner asks.
+- In the cyber-defense example, only use local fixtures and authorised targets.

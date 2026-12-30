@@ -19,6 +19,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from aegis.range.containment import ContainmentRule, read_rules, write_rules
+from aegis.range.docker_cmd import CommandRunner, DockerCommandError, default_runner
+from aegis.range.service import ServiceSpec, start_service
+from aegis.repair.candidate import DiffPolicyError, validate_diff_policy
 from kavryn.engine.broker.adapter import (
     AdapterDescriptor,
     AdapterLimits,
@@ -38,10 +42,6 @@ from kavryn.engine.core.actions import (
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.base import Digest
 from kavryn.engine.domain.policy import RiskTier
-from aegis.range.containment import ContainmentRule, read_rules, write_rules
-from aegis.range.docker_cmd import CommandRunner, DockerCommandError, default_runner
-from aegis.range.service import ServiceSpec, start_service
-from aegis.repair.candidate import DiffPolicyError, validate_diff_policy
 
 __all__ = ["RangeDeploymentAdapter"]
 

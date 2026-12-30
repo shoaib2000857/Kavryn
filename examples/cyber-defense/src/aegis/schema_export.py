@@ -12,6 +12,11 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from aegis.benchmarks.records import BENCHMARK_RUN_SCHEMA_VERSION, BenchmarkRunRecord
+from aegis.investigation.correlation import (
+    CorrelationReport,
+    InvestigationHypothesis,
+    RouteSourceBinding,
+)
 from kavryn.engine.core.actions import ActionDefinition
 from kavryn.engine.core.capability import Capability
 from kavryn.engine.core.coordinator import VerificationOutcome
@@ -24,11 +29,6 @@ from kavryn.engine.core.sandbox import (
 )
 from kavryn.engine.core.transaction import ActionTransaction
 from kavryn.engine.domain.registry import SCHEMA_REGISTRY
-from aegis.investigation.correlation import (
-    CorrelationReport,
-    InvestigationHypothesis,
-    RouteSourceBinding,
-)
 from kavryn.engine.monitoring.behavioral import BehavioralAssessment
 from kavryn.engine.policy.approval import Approval
 

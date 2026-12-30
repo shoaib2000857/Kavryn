@@ -23,32 +23,10 @@ from uuid import uuid4
 
 import pytest
 
-from kavryn.engine.broker.broker import ActionBroker
-from kavryn.engine.broker.registry import AdapterRegistry
-from kavryn.engine.core.coordinator import ActionTransactionCoordinator
-from kavryn.engine.domain.action import ActionRequest
-from kavryn.engine.domain.audit import AuditEventType
-from kavryn.engine.domain.base import Digest
-from kavryn.engine.domain.case import Case
-from kavryn.engine.domain.policy import RiskTier
-from kavryn.engine.domain.scope import (
-    ActionsPolicy,
-    Authorization,
-    Budgets,
-    FilesystemPolicy,
-    NetworkPolicy,
-    ScopePolicy,
-    ServiceTarget,
-    Targets,
-    ToolsPolicy,
-)
-from kavryn.engine.evidence.audit import InMemoryAuditSink
-from kavryn.engine.evidence.store import InMemoryArtifactStore, sha256_digest
 from aegis.investigation.correlation import RouteSourceBinding
 from aegis.investigation.range import RangeEvidenceInvestigator, make_range_semgrep_adapter
 from aegis.orchestrator.actions import BrokeredDefenderActions
 from aegis.orchestrator.case_runner import CaseDependencies, run_case
-from kavryn.engine.policy.approval import Approval, ApprovalDecision
 from aegis.providers.base import ReasoningProvider
 from aegis.providers.hosted import HostedOpenAICompatibleProvider, HostedProviderConfig
 from aegis.providers.schemas import StructuredProposal, ToolDescriptor
@@ -73,6 +51,28 @@ from aegis.verifier.checks import check_clean_room_tests, check_diff_policy, che
 from aegis.verifier.gate import evaluate_assurance
 from aegis.verifier.models import AssuranceOutcome, CheckResult
 from aegis.workflow.states import CaseState
+from kavryn.engine.broker.broker import ActionBroker
+from kavryn.engine.broker.registry import AdapterRegistry
+from kavryn.engine.core.coordinator import ActionTransactionCoordinator
+from kavryn.engine.domain.action import ActionRequest
+from kavryn.engine.domain.audit import AuditEventType
+from kavryn.engine.domain.base import Digest
+from kavryn.engine.domain.case import Case
+from kavryn.engine.domain.policy import RiskTier
+from kavryn.engine.domain.scope import (
+    ActionsPolicy,
+    Authorization,
+    Budgets,
+    FilesystemPolicy,
+    NetworkPolicy,
+    ScopePolicy,
+    ServiceTarget,
+    Targets,
+    ToolsPolicy,
+)
+from kavryn.engine.evidence.audit import InMemoryAuditSink
+from kavryn.engine.evidence.store import InMemoryArtifactStore, sha256_digest
+from kavryn.engine.policy.approval import Approval, ApprovalDecision
 
 pytestmark = pytest.mark.integration
 

@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
+from aegis.range.deployment import RangeDeploymentAdapter
+from aegis.range.service import ServiceSpec
 from kavryn.engine.broker.adapter import ParameterValidationError
 from kavryn.engine.domain.action import ActionRequest
 from kavryn.engine.domain.base import ActorRole, Digest
-from aegis.range.deployment import RangeDeploymentAdapter
-from aegis.range.service import ServiceSpec
 
 
 @pytest.fixture

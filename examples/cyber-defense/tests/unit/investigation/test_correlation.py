@@ -5,8 +5,6 @@ from datetime import UTC, datetime
 
 import pytest
 
-from kavryn.engine.domain.base import Digest
-from kavryn.engine.evidence.store import InMemoryArtifactStore
 from aegis.investigation.correlation import (
     CorrelationReport,
     RouteSourceBinding,
@@ -15,6 +13,8 @@ from aegis.investigation.correlation import (
 from aegis.range.provenance import DeploymentProvenance
 from aegis.telemetry.events import NormalizedEvent, parse_proxy_log_line
 from aegis.tools.findings import NormalizedFinding
+from kavryn.engine.domain.base import Digest
+from kavryn.engine.evidence.store import InMemoryArtifactStore
 
 
 def _event(*, case_id: str = "AGE-0001", event_id: str = "evt-1", path: str) -> NormalizedEvent:
