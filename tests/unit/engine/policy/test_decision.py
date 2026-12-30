@@ -230,7 +230,9 @@ def test_denies_action_type_with_no_known_risk_classification(
         }
     )
     request = _request(now, action_type="custom.unclassified", adapter="pytest.run")
-    decision = _evaluate(request, bind(case, scope_with_unclassified_action), scope_with_unclassified_action, now)
+    decision = _evaluate(
+        request, bind(case, scope_with_unclassified_action), scope_with_unclassified_action, now
+    )
     assert decision.outcome is PolicyOutcome.DENIED
     assert "risk classification" in decision.reasons[0]
 

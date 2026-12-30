@@ -11,7 +11,6 @@ schema, per docs/PRODUCT_REQUIREMENTS.md FR-SCP-002/FR-SCP-003.
 from __future__ import annotations
 
 import hashlib
-
 from typing import Annotated, Final, Literal
 
 from pydantic import Field, StringConstraints, model_validator

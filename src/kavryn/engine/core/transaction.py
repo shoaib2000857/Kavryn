@@ -8,7 +8,15 @@ from typing import Annotated, Final, Literal
 from pydantic import Field, model_validator
 
 from kavryn.engine.domain.action import ActionRequest
-from kavryn.engine.domain.base import AegisModel, AwareDatetime, CaseId, Digest, Reason, RecordId, Uri
+from kavryn.engine.domain.base import (
+    AegisModel,
+    AwareDatetime,
+    CaseId,
+    Digest,
+    Reason,
+    RecordId,
+    Uri,
+)
 
 __all__ = [
     "ACTION_TRANSACTION_SCHEMA_VERSION",

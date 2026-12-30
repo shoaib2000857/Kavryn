@@ -13,7 +13,15 @@ from typing import Any, Final, Literal
 
 from pydantic import Field
 
-from kavryn.engine.domain.base import AegisModel, AwareDatetime, CaseId, Digest, Producer, RecordId, Uri
+from kavryn.engine.domain.base import (
+    AegisModel,
+    AwareDatetime,
+    CaseId,
+    Digest,
+    Producer,
+    RecordId,
+    Uri,
+)
 
 __all__ = ["Classification", "EvidenceEnvelope"]
 

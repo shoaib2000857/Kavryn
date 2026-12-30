@@ -13,7 +13,11 @@ from threading import RLock
 from typing import Self
 
 from kavryn.engine.core.journal import TransactionJournalError
-from kavryn.engine.core.receipt import ExecutionReceipt, receipt_from_transaction, verify_execution_receipt
+from kavryn.engine.core.receipt import (
+    ExecutionReceipt,
+    receipt_from_transaction,
+    verify_execution_receipt,
+)
 from kavryn.engine.core.transaction import ActionTransaction, TransactionState
 from kavryn.engine.domain.audit import AuditEvent
 from kavryn.engine.domain.base import Digest

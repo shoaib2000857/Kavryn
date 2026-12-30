@@ -4,7 +4,11 @@ import pytest
 
 from kavryn.engine.broker.adapter import AdapterDescriptor
 from kavryn.engine.broker.mock import MockAdapter
-from kavryn.engine.broker.registry import AdapterRegistry, DuplicateAdapterError, UnknownAdapterError
+from kavryn.engine.broker.registry import (
+    AdapterRegistry,
+    DuplicateAdapterError,
+    UnknownAdapterError,
+)
 from kavryn.engine.core.actions import ActionResources
 
 

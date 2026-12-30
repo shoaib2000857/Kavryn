@@ -302,8 +302,6 @@ class RangeDeploymentAdapter(ToolAdapter):
         with tempfile.TemporaryDirectory(prefix="aegis-range-deploy-") as temporary:
             root = Path(temporary) / "fixture"
             root.mkdir()
-            shutil.copy2(self._fixture_dir / "Dockerfile", root / "Dockerfile")
-            shutil.copy2(self._fixture_dir / "requirements.txt", root / "requirements.txt")
             shutil.copytree(
                 self._fixture_dir / self._source_subdirectory, root / self._source_subdirectory
             )
@@ -311,9 +309,22 @@ class RangeDeploymentAdapter(ToolAdapter):
             if root.resolve() not in source.parents:
                 raise ParameterValidationError("source path escaped the temporary fixture")
             diff_path = Path(temporary) / "candidate.diff"
-            diff_path.write_text(diff)
+            diff_path.write_text(diff, encoding="utf-8", newline="\n")
             self._apply_diff(source=source, diff_path=diff_path)
+            # Layer the candidate on the verified base image instead of rebuilding
+            # it. BuildKit keys RUN steps on the network mode, so re-running the
+            # original Dockerfile with --network=none always repeats (and fails)
+            # its dependency install on a machine without the legacy builder.
+            base_tag = f"{tag}-base"
+            tagged = self._runner(["docker", "tag", self._base_image, base_tag])
+            if tagged.returncode != 0:
+                raise DockerCommandError(f"base image is unavailable: {tagged.stderr[:1000]}")
             dockerfile = root / "Dockerfile"
+            dockerfile.write_text(
+                f"FROM {base_tag}\nCOPY {self._source_subdirectory}/ .\n",
+                encoding="utf-8",
+                newline="\n",
+            )
             result = self._runner(
                 ["docker", "build", "--network=none", "-t", tag, "-f", str(dockerfile), str(root)]
             )

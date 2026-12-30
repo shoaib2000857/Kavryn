@@ -97,7 +97,7 @@ class World:
                 parser="p",
             )
             allowed_parameter_keys: frozenset[str] = frozenset()
-            action_definitions = (do, undo)
+            action_definitions: tuple[ActionDefinition, ...] = (do, undo)
 
             def run(self, request: ActionRequest, *, capability_ref: str) -> AdapterResult:
                 if request.action_type == "contain.undo":

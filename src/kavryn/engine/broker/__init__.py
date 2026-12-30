@@ -18,7 +18,11 @@ from kavryn.engine.broker.adapter import (
 )
 from kavryn.engine.broker.broker import ActionBroker, BrokerError, BrokerOutcome
 from kavryn.engine.broker.mock import MockAdapter
-from kavryn.engine.broker.registry import AdapterRegistry, DuplicateAdapterError, UnknownAdapterError
+from kavryn.engine.broker.registry import (
+    AdapterRegistry,
+    DuplicateAdapterError,
+    UnknownAdapterError,
+)
 
 __all__ = [
     "ActionBroker",

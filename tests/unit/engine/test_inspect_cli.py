@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from kavryn.engine.inspect_cli import main
 from kavryn.engine.core.receipt import (
     ExecutionDisposition,
     ExecutionReceipt,
@@ -18,6 +17,7 @@ from kavryn.engine.domain.base import ActorRole, Digest
 from kavryn.engine.evidence.audit import audit_event_digest
 from kavryn.engine.evidence.audit_stream import export_audit_jsonl
 from kavryn.engine.evidence.sqlite_store import SQLiteEvidenceStore
+from kavryn.engine.inspect_cli import main
 
 
 @pytest.mark.parametrize("fail, disposition", [(False, "committed"), (True, "rolled_back")])
