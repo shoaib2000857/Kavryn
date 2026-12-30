@@ -8,7 +8,8 @@ Accepted decisions guide implementation. Changes require a new entry; do not rew
 - **Problem:** In pilot 2 the agent read the project's code before first running the task in all 36 runs without declared actions, and in 3 of 36 with them. It then trusted `VERIFIED` from a weak check and missed a fault that it caught without Kavryn.
 - **Decision:** The session message, the redirect and the MCP descriptions name the checks, say that Kavryn cannot judge whether an action is right for the current data, and ask the agent to read the script, settings and data first. `VERIFIED` names what was checked and says that nothing else was.
 - **Kept:** The redirect still says that it is the owner's route and not a workaround, because without that an earlier agent refused it.
-- **Limits:** This is wording. Whether it changes behaviour is **untested with a real agent**.
+- **Result:** In pilot 3 the agent read the script first in 24 of 24 runs, up from 2 of 24 in the same two conditions, and caught the fault both times. That is one model on the same small tasks.
+- **Limits:** This is wording and not enforcement.
 
 ## ADR-074 — An undone action says how to try again
 

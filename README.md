@@ -105,7 +105,7 @@ kavryn drill migrate
 ## What it does not do
 
 - **It is a guardrail, not a sandbox.** An agent can get around the redirect with a script or an alias. A hostile program running as you can get around everything here.
-- **It is only as good as your checks.** A weak check gives you a weak `VERIFIED`. In our [second pilot](https://github.com/shoaib2000857/Kavryn/blob/main/experiments/PILOT-2.md), an agent trusted a weak check and missed a mistake that it caught without Kavryn.
+- **It is only as good as your checks.** A weak check gives you a weak `VERIFIED`. In our [second pilot](https://github.com/shoaib2000857/Kavryn/blob/main/experiments/PILOT-2.md), an agent trusted a weak check and missed a mistake that it caught without Kavryn. Kavryn now asks agents to look first, which [fixed that case](https://github.com/shoaib2000857/Kavryn/blob/main/experiments/PILOT-3.md), but good checks still matter.
 - **It can't undo everything.** A sent email stays sent. You write the undo, and `kavryn drill` tells you whether it works.
 
 ## Documentation

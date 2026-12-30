@@ -1,6 +1,6 @@
 # Experiments
 
-Do checked, undoable actions reduce false reports of success from coding agents? The design is in [`paper/main.tex`](../paper/main.tex). Two small pilots have been run: [Pilot 1](PILOT-1.md), on an earlier set of tasks, and [Pilot 2](PILOT-2.md). **Neither shows that Kavryn improves results.**
+Do checked, undoable actions reduce false reports of success from coding agents? The design is in [`paper/main.tex`](../paper/main.tex). Three small pilots have been run: [Pilot 1](PILOT-1.md), on an earlier set of tasks, [Pilot 2](PILOT-2.md) and [Pilot 3](PILOT-3.md). **None shows that Kavryn beats the agent alone.**
 
 ## Test the pipeline for free
 

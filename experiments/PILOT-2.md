@@ -44,7 +44,7 @@ This count was made after seeing the results, by a text search of the transcript
 
 A likely cause is Kavryn's own wording. In the last three conditions, a session-start message tells the agent that the owner wants these actions performed with `kavryn run`. The agent treats the action as approved and checked, and skips the reading that it does otherwise. `VERIFIED` also doesn't say how little was checked.
 
-**Since then**, Kavryn's messages were changed to name the checks and ask the agent to look first (ADR-075). That has not been tested with a real agent.
+**Since then**, Kavryn's messages were changed to name the checks and ask the agent to look first (ADR-075). See [Pilot 3](PILOT-3.md).
 
 ## Limits
 

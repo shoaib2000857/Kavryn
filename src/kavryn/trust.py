@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from kavryn import quick
-from kavryn.config import Config
+from kavryn.config import CONFIG_NAME, Config
 from kavryn.matcher import program_name
 
 ENV_TRUST = "KAVRYN_TRUST"
@@ -57,6 +57,34 @@ def is_trusted(config: Config) -> bool:
     return isinstance(record, dict) and record.get("fingerprint") == current
 
 
+def _hashes(config: Config) -> dict[str, str]:
+    return {
+        path: hashlib.sha256((config.root / path).read_bytes()).hexdigest()
+        for path in named_files(config)
+    }
+
+
+def why_untrusted(config: Config) -> str:
+    """Name what changed since the owner's last approval, for the agent and the owner."""
+    record = _read().get(_key(config.root))
+    if not isinstance(record, dict):
+        return (
+            f"the project owner has not approved {CONFIG_NAME} yet. They need to review it and run "
+            "`kavryn trust` in a terminal"
+        )
+    before, now = record.get("files"), _hashes(config)
+    changed = []
+    if record.get("config_sha256") != hashlib.sha256(config.raw).hexdigest():
+        changed.append(CONFIG_NAME)
+    if isinstance(before, dict):
+        changed += sorted(p for p in {*before, *now} if before.get(p) != now.get(p))
+    names = ", ".join(changed) or f"{CONFIG_NAME} or a file that it names"
+    return (
+        f"changed since the project owner approved this action: {names}. The owner needs to review "
+        "the change and run `kavryn trust` in a terminal"
+    )
+
+
 def trust(config: Config) -> str:
     current = fingerprint(config)
     records = _read()
@@ -67,6 +95,7 @@ def trust(config: Config) -> str:
         "guards": {name: a.match for name, a in config.actions.items() if a.match},
         # The next two let quick.py clear ordinary commands without this module.
         "config_sha256": hashlib.sha256(config.raw).hexdigest(),
+        "files": _hashes(config),
         "programs": sorted(
             {
                 "py" if name == "python" else name

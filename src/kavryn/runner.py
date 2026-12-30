@@ -77,11 +77,6 @@ _VERIFIER = "verifier:kavryn"
 _POLICY = "kavryn-toml-v1"
 _AGENT = "agent:local"
 
-UNTRUSTED = (
-    "kavryn.toml is new or has changed since the project owner approved it. "
-    "The owner needs to review it and run `kavryn trust` in a terminal"
-)
-
 
 @dataclass(frozen=True)
 class Line:
@@ -134,7 +129,7 @@ def run_declared(
         return Outcome("blocked", name, "", f"no action called {name} (declared: {known})")
     # Nothing from an unapproved config may cause a write, not even a log entry.
     if not trust.is_trusted(config):
-        return Outcome("blocked", name, action.target, UNTRUSTED)
+        return Outcome("blocked", name, action.target, trust.why_untrusted(config))
     with Store(config.root) as store:
         try:
             params = resolve_params(action, given)
@@ -250,8 +245,10 @@ def recover(
             f"{run.id} came from Python code, so its undo is not available here. "
             f"Fix {run.target} by hand, then run `kavryn recover {run.id} --mark-resolved`"
         )
-    if config is None or not trust.is_trusted(config):
-        raise KavrynError(UNTRUSTED)
+    if config is None:
+        raise KavrynError(f"{CONFIG_NAME} is missing, so the undo is not known. Restore the file")
+    if not trust.is_trusted(config):
+        raise KavrynError(trust.why_untrusted(config))
     from kavryn.proc import is_alive
 
     if run.child_pid is not None and is_alive(run.child_pid):

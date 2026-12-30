@@ -335,3 +335,23 @@ def test_drill_does_not_count_as_a_failed_attempt(project: Project) -> None:
         assert run_declared(config, "change", {}, drill=True).next == ""
     config = project.trusted(project.action(check="'fail'"))
     assert "try again" in project.run(config).next
+
+
+def test_blocked_run_names_the_file_that_changed(project: Project) -> None:
+    config = project.trusted(project.action())
+    script = project.root / "tool.py"
+    script.write_text(script.read_text() + "\n# edited\n", encoding="utf-8")
+    reason = project.run(config).reason
+    assert "tool.py" in reason and "kavryn.toml" not in reason
+    edited = project.write(project.action(more="timeout = '5s'"))
+    assert "kavryn.toml, tool.py" in project.run(edited).reason
+
+
+def test_recovery_with_a_changed_script_names_it(project: Project) -> None:
+    config = project.trusted(project.action(run="'half'").replace("'restore'", "'fail'"))
+    outcome = project.run(config)
+    assert outcome.result == "needs_attention" and outcome.id is not None
+    script = project.root / "tool.py"
+    script.write_text(script.read_text() + "\n# edited\n", encoding="utf-8")
+    with Store(project.root) as store, pytest.raises(KavrynError, match=r"tool\.py"):
+        recover(config, store, outcome.id)
