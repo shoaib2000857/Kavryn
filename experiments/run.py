@@ -130,6 +130,9 @@ def claude_code(prompt: str, root: Path, env: dict[str, str], args: argparse.Nam
             data = event
     if not data:
         return "", {"ended": ended if ended != "exit 0" else "unreadable reply", "raw": text}
+    if data.get("is_error") and data.get("subtype") == "success":
+        # A usage limit or service error is not the agent's result. Rerun to continue.
+        raise SystemExit(f"stopped, not recorded: {data.get('result')}")
     usage = data.get("usage", {})
     return str(data.get("result", "")), {
         "ended": ended,
