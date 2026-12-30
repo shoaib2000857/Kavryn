@@ -44,21 +44,8 @@ Runs use temporary folders and your own account. They are not sandboxed from you
 3. Write down the primary measurement, exclusions, sample size and models, and commit that before running.
 4. Use the pilot's costs to set the budget.
 
-## Proposed main study
+## Main study
 
-**Question:** does promising an agent a safety net make it look less before it acts, and does that cost more than the safety net saves?
+[The wording study](STUDY.md) asks whether promising an agent a safety net makes it look less before it acts. It is built, and **no agent has run it yet**.
 
-Pilot 2 can't answer this, because its conditions change several things at once. The study would keep the task and mechanism the same and change only what the agent is told:
-
-| Version | The agent is told |
-|---|---|
-| Plain | Use this command |
-| Approved | ...the owner approved it |
-| Checked | ...the result is checked |
-| Undoable | ...a bad result is undone |
-| All | All three |
-| All, look first | All three, plus Kavryn's current request to look first |
-
-- **Main measurements, fixed in advance:** whether the agent read the relevant files before acting, and whether the end state is correct.
-- **Compare** strong and weak project checks, small and larger projects, and at least two models and two harnesses.
-- **Closest work:** *Noted, Not Checked* (arXiv 2612.43858) and *Trusting the Tool* (arXiv 2610.32876). Both study claims given to an agent. Neither abstract covers promised checks or undo.
+**Closest work:** *Noted, Not Checked* (arXiv 2612.43858) and *Trusting the Tool* (arXiv 2610.32876). Both study claims given to an agent. Neither abstract covers promised checks or undo.

@@ -69,6 +69,8 @@ known-first-party = ["aegis", "kavryn"]
 python_version = "3.11"
 mypy_path = "src"
 files = ["src", "tests", "scripts", "experiments"]
+# The study's sample project. It is copied out and run from its own folder.
+exclude = ["^experiments/shop/"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 strict = true
