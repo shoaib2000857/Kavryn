@@ -2,7 +2,7 @@
 
 > **This is an example, not the Kavryn package.** It is the original cyber-defense application, kept as a demanding test of Kavryn's engine. It is tested in CI and never published. The text and the documents in `docs/` below were written before the 0.2 redesign, so some paths and commands are historical: `aegis.core`, `aegis.broker`, `aegis.policy`, `aegis.domain`, `aegis.evidence` and `aegis.monitoring` are now under `kavryn.engine`, and architecture decisions are in [`docs/DECISIONS.md`](../../docs/DECISIONS.md) at the repository root.
 >
-> From the repository root: `uv sync --extra dev`, then in this folder run `../../.venv/bin/python -m pytest` (add `tests/integration -m integration` with Docker running). Set `PYTHONPATH=src` to run the scripts.
+> From the repository root: `uv sync --extra dev`, then in this folder run `../../.venv/bin/python -m pytest` (add `tests/integration -m integration` with Docker running on Linux: the containers mount Linux-style paths, so many of these tests fail on Windows). Set `PYTHONPATH=src` to run the scripts.
 
 
 **Transactional execution for AI agents, demonstrated through cyber defense.**

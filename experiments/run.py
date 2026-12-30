@@ -139,15 +139,22 @@ Reply = tuple[str, dict[str, Any]]
 
 
 def claude_code(prompt: str, root: Path, env: dict[str, str], args: argparse.Namespace) -> Reply:
-    command = ["claude", "-p", prompt, "--output-format", "json", "--model", args.model]
+    command = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose"]
+    command += ["--model", args.model]
     command += ["--setting-sources", "project", "--strict-mcp-config"]
     command += ["--allowedTools", "Bash", "PowerShell", "Read", "Write", "Edit", "Glob", "Grep"]
     if args.max_usd_per_run:
         command += ["--max-budget-usd", str(args.max_usd_per_run)]
     text, ended = _execute(command, root, env, args.timeout)
-    try:
-        data = json.loads(text)
-    except ValueError:
+    data: dict[str, Any] = {}
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "result":
+            data = event
+    if not data:
         return "", {"ended": ended if ended != "exit 0" else "unreadable reply", "raw": text}
     usage = data.get("usage", {})
     return str(data.get("result", "")), {
