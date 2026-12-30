@@ -20,6 +20,10 @@ export interface Result {
   lines: Line[];
   /** Path of the signed receipt, relative to the project. */
   receipt: string | null;
+  /** What the failed steps printed. Empty if `record_output` is off. */
+  output: string;
+  /** What to do now, for example how to try again after an undo. */
+  next: string;
   exit_code: number;
 }
 

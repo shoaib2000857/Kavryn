@@ -9,6 +9,7 @@ import json
 import shutil
 import signal
 import sys
+import textwrap
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -188,12 +189,16 @@ def _finish(outcome: Outcome, as_json: bool) -> int:
     print(HEADLINES[outcome.result])
     if outcome.reason:
         print(f"Reason: {outcome.reason}")
+    if outcome.output:
+        print("Output:\n" + textwrap.indent(outcome.output, "  "))
     if outcome.result == "needs_attention" and outcome.id:
         print(
             f"Next: `kavryn show {outcome.id} --output`, then `kavryn recover {outcome.id} --undo`"
         )
     if outcome.id:
         print(f"Run: {outcome.id}")
+    if outcome.next:
+        print(f"Next: {outcome.next}")
     return outcome.exit_code
 
 

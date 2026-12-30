@@ -97,6 +97,10 @@ checks = [{ name = "tests", command = ["pytest", "-q"] }]
 
 These run when the agent finishes, if files changed since the session started or since they last passed. A failure sends the agent back at most twice. After that you see "Not verified" with the reasons. If test files changed during the session, the result says so.
 
+Kavryn notices changed files through git. If your agent changes things that git can't see, such as a database, an ignored folder or a remote service, add `always = true` under `[done]` to run the checks every time.
+
+An action that was undone and hasn't worked since is also mentioned to the agent once, and then to you.
+
 ## How a run works
 
 1. Block if the config isn't trusted, a parameter is wrong, a program is missing, or the target has an unsettled run.
@@ -105,6 +109,8 @@ These run when the agent finishes, if files changed since the session started or
 4. Run, and end the whole process tree at the time limit.
 5. Check. If everything passes, the result is `VERIFIED`.
 6. Otherwise undo, then run the undo checks: `UNDONE` if they pass, `NEEDS ATTENTION` if not.
+
+**After `UNDONE`, the agent can try again.** Kavryn shows what the failed step printed, says that another attempt is allowed, and lists the files that you approved, since a fix in one of those needs you. After three undone attempts in an hour, it tells the agent to stop and report to you.
 
 **A failed or timed-out command may have half-worked, so Kavryn still undoes it.** Your undo must therefore be safe on a half-finished change, and safe to run twice. `kavryn drill <action>` performs the action and then forces an undo, so try it on something disposable.
 
@@ -137,4 +143,4 @@ kavryn recover k-1a2b3c4d --mark-resolved   # you fixed it by hand
 
 `.kavryn/` in your project holds the history, saved states, command output (up to 1 MB per step) and receipts. It ignores itself in git. **Saved states and output can contain private data.** Nothing is deleted automatically and nothing is sent anywhere.
 
-Receipts hold parameters, check names and output hashes, but no output and no environment values. Check one with `kavryn receipt verify <file>`.
+Receipts hold parameters, check names and output hashes, but no command output and no environment values. Check one with `kavryn receipt verify <file>`.

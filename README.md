@@ -76,6 +76,7 @@ kavryn drill migrate
 ## What it does
 
 - **Redirects risky commands.** If the agent types `alembic upgrade head`, Kavryn blocks it and gives the agent the `kavryn run` command to use.
+- **Lets the agent try again.** After an undo, it sees what failed and can fix the cause and rerun. After three failed attempts it is told to stop and ask you.
 - **Reports one of five results.** Only `VERIFIED` means it worked.
 - **Checks the work at the end.** When the agent says it is done, Kavryn runs your `[done]` checks. If they fail, it sends the agent back, at most twice, then tells you what is still failing.
 - **Survives crashes.** If a run is killed partway, that target stays blocked until someone settles it with `kavryn recover`.

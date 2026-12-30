@@ -6,6 +6,7 @@ import contextlib
 import json
 import math
 import os
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -15,7 +16,7 @@ from typing import Any
 from kavryn import receipts, trust
 from kavryn._version import __version__
 from kavryn.checks import CheckResult
-from kavryn.config import Config, resolve_params
+from kavryn.config import CONFIG_NAME, Config, resolve_params
 from kavryn.engine.broker.adapter import (
     AdapterDescriptor,
     AdapterLimits,
@@ -69,6 +70,8 @@ EXIT_CODES = {
     "blocked": 12,
     "waiting": 13,
 }
+MAX_ATTEMPTS = 3
+_OUTPUT_LIMIT = 1500
 _ADAPTER = "kavryn.runner"
 _VERIFIER = "verifier:kavryn"
 _POLICY = "kavryn-toml-v1"
@@ -101,6 +104,9 @@ class Outcome:
     id: str | None = None
     lines: list[Line] = field(default_factory=list)
     receipt: str | None = None
+    # What the failed steps printed, and what to do now. Neither goes in a receipt.
+    output: str = ""
+    next: str = ""
 
     @property
     def exit_code(self) -> int:
@@ -134,7 +140,7 @@ def run_declared(
             params = resolve_params(action, given)
         except ConfigError as exc:
             return _blocked(store, config.root, name, action.target, "config", str(exc))
-        return execute(
+        outcome = execute(
             store,
             root=config.root,
             name=name,
@@ -147,6 +153,27 @@ def run_declared(
             report=report,
             drill=drill,
         )
+        if outcome.result == "undone" and not drill:
+            outcome.next = _next_step(config, len(store.undone_since(name, time.time() - 3600)))
+        return outcome
+
+
+def _next_step(config: Config, attempts: int) -> str:
+    """An undone change is a safe place to try again, but not forever."""
+    if attempts >= MAX_ATTEMPTS:
+        return (
+            f"this was undone {attempts} times in the last hour. Stop here. Tell the user what "
+            "keeps failing, what you tried and what you think it needs."
+        )
+    approved = ", ".join([CONFIG_NAME, *trust.named_files(config)])
+    return (
+        "the undo was checked, so you can try again. Find the cause, fix it if that is within what "
+        "the user asked for, and run the same kavryn command again. Without a fix it will probably "
+        "fail the same way, unless the cause was temporary. Do not make the change by hand, "
+        "because then nothing checks or undoes it. The project owner approved these files, and "
+        f"editing one blocks every action until they approve it again: {approved}. If the fix "
+        "belongs in one of them, tell the user what to change instead."
+    )
 
 
 def execute(
@@ -269,6 +296,7 @@ class _Session:
         self._report = report
         self._drill = drill
         self._lines: list[Line] = []
+        self._failed_output: list[str] = []
         self._folder = store.run_folder(run.id)
         state = self._folder / "state"
         state.mkdir(exist_ok=True)
@@ -422,6 +450,9 @@ class _Session:
             name = f"{len(self._lines):02d}-{'check' if is_check else kind}.log"
             with contextlib.suppress(OSError):
                 (self._folder / name).write_bytes(item.output)
+            if not ok:
+                text = item.output.decode("utf-8", "replace").strip()
+                self._failed_output.append(text[-_OUTPUT_LIMIT:])
         if self._report is not None:
             self._report(line)
 
@@ -429,6 +460,7 @@ class _Session:
         outcome = Outcome(
             result, self._run.action, self._run.target, reason, self._run.id, self._lines
         )
+        outcome.output = "\n".join(text for text in self._failed_output if text)
         outcome.receipt = _write_receipt(
             self._store, self._root, self._run, outcome, engine, drill=self._drill
         )
@@ -436,7 +468,11 @@ class _Session:
             self._run.id,
             result,
             reason,
-            {"lines": [asdict(x) for x in self._lines], "receipt": outcome.receipt},
+            {
+                "lines": [asdict(x) for x in self._lines],
+                "receipt": outcome.receipt,
+                "drill": self._drill,
+            },
         )
         return outcome
 

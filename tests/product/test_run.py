@@ -17,7 +17,7 @@ import pytest
 from kavryn import proc, receipts, snapshot, trust
 from kavryn.config import load
 from kavryn.errors import KavrynError
-from kavryn.runner import recover
+from kavryn.runner import recover, run_declared
 from kavryn.store import Store
 from tests.product.conftest import Project
 
@@ -302,3 +302,36 @@ def test_human_commands_refuse_without_a_terminal(project: Project, args: list[s
     )
     assert done.returncode != 0
     assert not trust.is_trusted(load(project.root))
+
+
+def test_undone_says_why_and_how_to_try_again(project: Project) -> None:
+    config = project.trusted(project.action(run="'set', 'bad'", check="'fail'"))
+    first = project.run(config)
+    assert first.output == "broken", "the check's own message is the best clue"
+    assert "try again" in first.next and "kavryn.toml, tool.py" in first.next
+    assert first.receipt is not None
+    assert "broken" not in (project.root / first.receipt).read_text()
+    project.run(config)
+    assert "Stop here" in project.run(config).next, "retries must not go on forever"
+
+
+def test_a_fixed_cause_can_be_run_again(project: Project) -> None:
+    config = project.trusted(project.action(run="'copy'"))
+    (project.root / "wanted.txt").write_text("wrong")
+    assert project.run(config).result == "undone" and project.db == "original"
+    (project.root / "wanted.txt").write_text("new")
+    done = project.run(config)
+    assert done.result == "verified" and done.next == "" and project.db == "new"
+
+
+def test_private_output_is_not_shown(project: Project) -> None:
+    config = project.trusted(project.action(check="'fail'", more="record_output = false"))
+    assert project.run(config).output == ""
+
+
+def test_drill_does_not_count_as_a_failed_attempt(project: Project) -> None:
+    config = project.trusted(project.action())
+    for _ in range(3):
+        assert run_declared(config, "change", {}, drill=True).next == ""
+    config = project.trusted(project.action(check="'fail'"))
+    assert "try again" in project.run(config).next

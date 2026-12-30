@@ -11,6 +11,8 @@ Kavryn is now a tool for verified, undoable coding-agent actions.
 - Hooks for Claude Code, Codex, Gemini CLI and Cursor, including checks when the agent finishes.
 - `kavryn mcp`, the `@kavryn.action` Python decorator, and an npm client.
 - Signed receipts (`kavryn.receipt/v2`).
+- After an undo, the agent sees the failed step's output and how to try again, up to three times.
+- `[done] always = true`, for work that git can't see.
 - Python 3.11 and Windows support.
 
 ### Fixed

@@ -241,3 +241,30 @@ def test_fast_path_clears_only_with_a_current_trust_record(project: Project) -> 
     assert quick.certainly_allowed(data)
     assert not quick.certainly_allowed(data.replace(b"ls", b"dbtool set x"))
     assert not quick.certainly_allowed(b"not json")
+
+
+def test_gate_mentions_an_undone_action_once(project: Project) -> None:
+    config = project.trusted(project.action(check="'fail'"))
+    guard.begin_session(project.root, "s1")
+    outcome = project.run(config)
+    assert outcome.result == "undone"
+    assert "kavryn run change" in str(finish(project).feedback)
+    # Stopping can be right, but the user must still hear that it did not work.
+    last = finish(project, continued=True)
+    assert last.feedback is None and "Not verified" in str(last.notice)
+    project.run(project.trusted(project.action()))
+    assert finish(project) == guard.Verdict()
+
+
+def test_gate_ignores_undone_actions_of_other_sessions(project: Project) -> None:
+    project.run(project.trusted(project.action(check="'fail'")))
+    guard.begin_session(project.root, "s1")
+    assert finish(project) == guard.Verdict()
+
+
+def test_gate_can_check_work_that_git_cannot_see(gated: Project) -> None:
+    text = (gated.root / "kavryn.toml").read_text().replace("[done]", "[done]\nalways = true")
+    gated.trusted(text.replace("version = 1\n", ""))
+    gated.git("commit", "-qam", "config")
+    guard.begin_session(gated.root, "s1")
+    assert finish(gated).feedback

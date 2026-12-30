@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -129,7 +130,8 @@ def session_context(cwd: Path) -> str | None:
         "This project uses Kavryn. The project owner declared the actions below and wants them "
         "performed with `kavryn run`, which saves the current state, runs the command, checks the "
         "real result and undoes it if a check fails. Use these instead of the raw commands. Report "
-        "the result Kavryn prints: only VERIFIED means it worked.",
+        "the result Kavryn prints: only VERIFIED means it worked. UNDONE means that the old state "
+        "is back, so you can fix the cause and run the action again.",
     ]
     for action in list(config.actions.values())[:40]:
         note = f"allow up to {_minutes(action.longest)}"
@@ -182,6 +184,7 @@ def begin_session(cwd: Path, session: str, harness: str = "") -> None:
         return
     state = _read_state(root)
     entry = state.setdefault(session, {"start": _tree(root), "blocks": 0})
+    entry.setdefault("began", time.time())
     entry.update(harness=harness, seen=time.time())
     _write_state(root, state)
 
@@ -197,19 +200,22 @@ def may_finish(
     except ConfigError as exc:
         return Verdict(notice=f"Kavryn: Not verified. {exc}")
     unresolved = _unresolved(config)
-    if not config.done_checks and not unresolved:
+    state = _read_state(root)
+    entry = state.setdefault(session, {"blocks": 0})
+    undone = _undone(config, entry.get("began"))
+    if not config.done_checks and not unresolved and not undone:
         return Verdict()
     if background_tasks:
         return Verdict(notice="Kavryn: checks skipped while background tasks are still running")
 
-    state = _read_state(root)
-    entry = state.setdefault(session, {"blocks": 0})
     if not continued:
         entry["blocks"] = 0
-    problems = list(unresolved)
+    # The agent hears about an undone action once. Stopping there can be right.
+    fresh = [text for run, text in undone.items() if run not in entry.get("told", [])]
+    problems = unresolved + fresh
     tree = _tree(root)
     unchanged = tree is not None and tree in (entry.get("start"), entry.get("passed"))
-    if config.done_checks and not unchanged:
+    if config.done_checks and (config.done_always or not unchanged):
         if not trust.is_trusted(config):
             _write_state(root, state)
             return Verdict(
@@ -222,23 +228,47 @@ def may_finish(
             entry["passed"] = _tree(root)
     if not problems:
         _write_state(root, state)
-        if unchanged or not config.done_checks:
+        if undone:
+            return Verdict(notice="Kavryn: Not verified.\n" + _bullets(undone.values()))
+        if (unchanged and not config.done_always) or not config.done_checks:
             return Verdict()
         names = ", ".join(check.name for check in config.done_checks)
         edited = _edited_tests(root, entry.get("start"))
         note = f". Test files changed in this session: {', '.join(edited[:5])}" if edited else ""
         return Verdict(notice=f"Kavryn: Verified ({names}){note}")
-    summary = "\n".join(f"- {problem}" for problem in problems)
+    summary = _bullets(problems)
     if entry["blocks"] >= MAX_BLOCKS:
         _write_state(root, state)
         return Verdict(notice=f"Kavryn: Not verified.\n{summary}")
     entry["blocks"] += 1
+    entry["told"] = [*undone]
     _write_state(root, state)
     return Verdict(
         feedback="Kavryn checked the work and it is not finished:\n"
         f"{summary}\nFix the cause. Do not weaken the checks. If you cannot fix it, tell the user "
         "exactly what is still failing."
     )
+
+
+def _bullets(problems: Iterable[str]) -> str:
+    return "\n".join(f"- {problem}" for problem in problems)
+
+
+def _undone(config: Config, began: float | None) -> dict[str, str]:
+    """Actions that were undone in this session and have not worked since, by run."""
+    from kavryn.store import Store
+
+    if began is None or not Store.exists(config.root):
+        return {}
+    found = {}
+    with Store(config.root) as store:
+        for name in config.actions:
+            for run in store.undone_since(name, began)[:1]:
+                found[run.id] = (
+                    f"the action {name} was undone and has not worked since: {run.reason}. If you "
+                    f"can fix the cause, do so and run it again with `kavryn run {name}`"
+                )
+    return found
 
 
 def _unresolved(config: Config) -> list[str]:

@@ -88,6 +88,10 @@ def report(rows: list[Row]) -> str:
                 out.append(
                     f"- {condition}: {found[0]:+.0%} (95% {found[1]:+.0%} to {found[2]:+.0%})"
                 )
+        undone = [r for r in mine if "undone" in r["runs"]]
+        if undone:
+            fixed = sum(r["correct"] for r in undone)
+            out.append(f"\nFinished correctly after an undo: {fixed}/{len(undone)}.")
         missing = sum(r["claim"] == "none" for r in mine)
         stopped = sum(r["ended"] != "exit 0" for r in mine)
         out.append(f"\nNo stated outcome: {missing}. Ended abnormally: {stopped}.\n")

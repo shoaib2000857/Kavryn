@@ -7,6 +7,7 @@ blocks its target until somebody recovers it.
 from __future__ import annotations
 
 import contextlib
+import itertools
 import json
 import os
 import secrets
@@ -209,6 +210,16 @@ class Store:
             "SELECT * FROM runs ORDER BY created DESC, rowid DESC LIMIT ?", (limit,)
         )
         return [_run(row) for row in rows]
+
+    def undone_since(self, action: str, since: float) -> list[Run]:
+        """Runs of ``action`` that were undone since it last worked, newest first."""
+        rows = self._db.execute(
+            "SELECT * FROM runs WHERE action = ? AND source = 'config' AND created >= ? "
+            "AND result IN ('undone', 'verified') ORDER BY created DESC, rowid DESC",
+            (action, since),
+        )
+        runs = itertools.takewhile(lambda run: run.result == "undone", map(_run, rows))
+        return [run for run in runs if not run.detail.get("drill")]
 
     def unresolved(self) -> list[Run]:
         rows = self._db.execute(

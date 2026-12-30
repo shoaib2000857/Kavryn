@@ -20,6 +20,7 @@ saved = pathlib.Path(os.environ.get("KAVRYN_STATE_DIR", ".")) / "dump.txt"
 verb, *rest = sys.argv[1:]
 if verb == "dump": saved.write_text(db.read_text())
 elif verb == "set": db.write_text(rest[0])
+elif verb == "copy": db.write_text(pathlib.Path("wanted.txt").read_text())
 elif verb == "half": db.write_text("half"); sys.exit(3)
 elif verb == "slow": db.write_text("half"); time.sleep(60)
 elif verb == "restore": db.write_text(saved.read_text())

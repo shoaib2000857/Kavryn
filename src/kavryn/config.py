@@ -100,6 +100,7 @@ class Config:
     root: Path
     actions: dict[str, Action]
     done_checks: tuple[Check, ...]
+    done_always: bool
     raw: bytes
 
     def commands(self) -> list[Argv]:
@@ -150,8 +151,15 @@ def parse(data: dict[str, Any], *, root: Path, raw: bytes = b"") -> Config:
             raise ConfigError(f"actions.{name} must be a table")
         actions[name] = _action(name, body)
     done_checks = _checks(done.take("checks", list, default=[]), "done.checks", {})
+    done_always = done.take("always", bool, default=False)
     done.finish()
-    return Config(root=root.resolve(), actions=actions, done_checks=done_checks, raw=raw)
+    return Config(
+        root=root.resolve(),
+        actions=actions,
+        done_checks=done_checks,
+        done_always=done_always,
+        raw=raw,
+    )
 
 
 def config_digest(raw: bytes) -> str:
